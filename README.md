@@ -5,7 +5,7 @@ Metro Vancouver's first culturally-specific grocery affordability tracker. Monit
 - **Store Premium Score**: how much more each store's basket costs than the cheapest store, comparing only items priced at every store.
 - **Poverty Penalty** — the extra dollars low-income families pay per bi-weekly basket simply because they cannot afford to buy in bulk.
 
-> **Data: May–October 2026** — 26,802 price observations across 22 stores and 7 culturally specific baskets (191 store snapshots).
+> **Data: May–October 2026** — price observations across 22 stores and 7 culturally specific baskets (191 store snapshots).
 
 This is a [Vite](https://vite.dev) + [React](https://react.dev) + TypeScript single-page app. It is **not** a set of static HTML pages — the dashboard is compiled at build time and reads the price CSV in the browser at runtime.
 
@@ -136,20 +136,20 @@ That's all. With automatic deploy enabled (see [Deploy](#deploy-to-github-pages)
 ### Adding a new store
 
 1. Add the store's rows to the CSV using its exact `store_name`.
-2. City and chain are derived from the store name in `src/hooks/usePriceData.ts`. If the new name doesn't already contain a recognized city/chain substring, extend the matchers:
-   - `deriveCity()` — add a `name.includes('<City>')` branch.
-   - `deriveChain()` — add a `name.includes('<Chain>')` branch.
+2. City and chain are derived from the store name in `src/hooks/usePriceData.ts`:
+   - City: add a line to the city map (`CITY_BY_STORE`) with the exact store name and its city, e.g. `'Store Name': 'City',`.
+   - Chain: if the name doesn't already contain a recognized chain substring, add a `name.includes('<Chain>')` branch to `deriveChain()`.
 
-   Otherwise the store falls back to city/chain `"Other"`.
+   A store missing from the city map shows as city `"Other"` (with a console warning); an unmatched chain shows as `"Other"`.
 
 ---
 
 ## Project background
 
-- **7 culturally specific baskets** built from peer-reviewed research: South Asian, Chinese, Filipino, Korean, European, Indigenous, Others.
+- **7 culturally specific baskets**: South Asian, Chinese, Filipino, Korean, European, Indigenous, Others.
 - **22 stores** across Vancouver, Burnaby, Surrey, Richmond, Coquitlam, Langley, Delta, North Vancouver, New Westminster, and Maple Ridge.
 - **3 chain tiers** — discount (No Frills, FreshCo/CHALO!), mid-tier (Superstore, Save-On-Foods), mass (Walmart).
-- **26,802 price observations** collected May–October 2026 across 191 store snapshots, updated weekly.
+- **Price observations** collected May–October 2026 across 191 store snapshots, updated weekly. The live site shows the current count.
 - **2 package sizes** (small + bulk) per product, recorded for the planned poverty-penalty analysis.
 
 As of the 2026-10-18 data, the gap between the most and least expensive store for the full basket is **$154.26 per bi-weekly trip** (Save-On-Foods Lonsdale at **$436.96** vs. Walmart Surrey Downtown at **$282.70**, about 55% more), roughly **$4,011 per year** over 26 trips: the premium a family pays simply for where they shop.
