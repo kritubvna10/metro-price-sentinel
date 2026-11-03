@@ -9,6 +9,7 @@ import ForecastPanel from '../components/dashboard/ForecastPanel';
 import StoreTable from '../components/dashboard/StoreTable';
 import MethodologyFooter from '../components/dashboard/MethodologyFooter';
 import { usePriceData } from '../hooks/usePriceData';
+import { PAPER, SHEET, INK, INK_MUTED, RULE, RULE_INK, SERIF, SANS } from '../theme/tokens';
 
 interface Filters {
   city: string;
@@ -44,23 +45,23 @@ function toOptions(values: string[]): readonly string[] {
 }
 
 const STATUS_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: SANS,
   fontSize: '16px',
-  color: '#6B7280',
+  color: INK_MUTED,
   lineHeight: 1.6,
   maxWidth: '360px',
 };
 
-/** Shared white card used for the loading, error, and empty states. */
+/** Shared ruled sheet used for the loading, error, and empty states. */
 function StatusCard({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <div
       className="mt-6 flex flex-col items-center justify-center gap-4 text-center"
       style={{
         minHeight: '320px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: SHEET,
         borderRadius: '0px',
-        boxShadow: '0 8px 24px rgba(17,24,39,0.06)',
+        border: `1px solid ${RULE}`,
         padding: '48px 24px',
       }}
     >
@@ -80,11 +81,67 @@ function Spinner(): React.JSX.Element {
         width: '32px',
         height: '32px',
         borderRadius: '9999px',
-        border: '3px solid #E5E7EB',
-        borderTopColor: '#111827',
+        border: `3px solid ${RULE}`,
+        borderTopColor: INK,
         display: 'inline-block',
       }}
     />
+  );
+}
+
+/**
+ * Masthead for the dashboard — a newspaper-style nameplate + dateline over a
+ * double rule. Replaces the old centered/anonymous header; establishes the
+ * "civic price bulletin" identity at the top of the page (this view has no
+ * navbar of its own).
+ */
+function Masthead(): React.JSX.Element {
+  return (
+    <div className="mb-8">
+      <Link
+        to="/"
+        className="inline-flex items-center text-sm transition-opacity hover:opacity-60"
+        style={{ fontFamily: SANS, color: INK_MUTED }}
+      >
+        ← Back to the story
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div
+          style={{
+            fontFamily: SERIF,
+            fontWeight: 600,
+            fontSize: '24px',
+            letterSpacing: '-0.01em',
+            color: INK,
+            lineHeight: 1,
+          }}
+        >
+          Price Sentinel
+        </div>
+        <div className="text-right">
+          <div
+            style={{
+              fontFamily: SANS,
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: INK,
+            }}
+          >
+            Metro Vancouver, B.C.
+          </div>
+          <div style={{ fontFamily: SANS, fontSize: '12px', color: INK_MUTED }}>
+            A civic grocery-price bulletin
+          </div>
+        </div>
+      </div>
+
+      {/* Double rule — a newspaper device, not a card. */}
+      <div style={{ borderTop: `2px solid ${RULE_INK}`, marginTop: '12px' }} />
+      <div style={{ borderTop: `1px solid ${RULE}`, marginTop: '3px' }} />
+    </div>
   );
 }
 
@@ -189,35 +246,30 @@ export default function Dashboard(): React.JSX.Element {
   return (
     <div
       className="min-h-screen"
-      style={{ backgroundColor: '#F9FAFB' }}
+      style={{ backgroundColor: PAPER }}
     >
-      <div className="max-w-[1200px] mx-auto px-6 pt-12 md:pt-24">
-        <Link
-          to="/"
-          className="inline-flex items-center text-sm mb-10 transition-colors hover:opacity-70"
-          style={{ fontFamily: "'Inter', sans-serif", color: '#6B7280' }}
-        >
-          ← Back to Story
-        </Link>
+      <div className="max-w-[1200px] mx-auto px-6 pt-12 md:pt-20">
+        <Masthead />
 
-        <header className="mb-10">
+        <header className="mb-8">
           <h1
-            className="mb-4 text-[28px] md:text-[40px]"
+            className="mb-4 text-[34px] md:text-[46px]"
             style={{
-              fontFamily: "'Inter', sans-serif",
-              fontWeight: 700,
-              color: '#111827',
-              lineHeight: 1.2,
+              fontFamily: SERIF,
+              fontWeight: 600,
+              color: INK,
+              lineHeight: 1.1,
+              letterSpacing: '-0.015em',
             }}
           >
-            Explore your neighborhood
+            Explore your neighbourhood
           </h1>
           <p
             style={{
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: SANS,
               fontWeight: 400,
               fontSize: '17px',
-              color: '#4B5563',
+              color: INK_MUTED,
               maxWidth: '560px',
               lineHeight: 1.6,
             }}

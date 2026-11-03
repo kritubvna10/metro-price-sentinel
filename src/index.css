@@ -13,6 +13,7 @@
 
   --font-family-sans: 'Inter', system-ui, sans-serif;
   --font-family-mono: 'DM Mono', ui-monospace, monospace;
+  --font-family-serif: 'Fraunces', 'Times New Roman', serif;
 }
 
 html {

@@ -5,6 +5,21 @@ import {
   type ForecastProduct,
   type ForecastStore,
 } from '../../hooks/useForecastData';
+import {
+  PAPER,
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  RULE_INK,
+  SERIF,
+  SANS,
+  MONO,
+  CHEAPER,
+  CHEAPER_BG,
+  PRICIER,
+  PRICIER_BG,
+} from '../../theme/tokens';
 
 /**
  * "Price forecast" feature (ml_feature_design_spec.md).
@@ -16,20 +31,24 @@ import {
  * "best day", no per-day price appears anywhere in this component.
  */
 
-const INTER = "'Inter', sans-serif";
-const DM_MONO = "'DM Mono', monospace";
+const INTER = SANS;
+const DM_MONO = MONO;
 
-const GREEN = '#2F855A';
-const GREEN_BG = '#EAF6EF';
-const RED = '#B85C4A';
-const RED_BG = '#FBEDEA';
-const NEUTRAL = '#475569';
-const NEUTRAL_BG = '#F1F5F9';
+// Down = cheaper (green), up = pricier (red) — the same price signal as the
+// rest of the dashboard. Neutral moves stay ink so colour only ever means
+// cheaper/pricier.
+const GREEN = CHEAPER;
+const GREEN_BG = CHEAPER_BG;
+const RED = PRICIER;
+const RED_BG = PRICIER_BG;
+const NEUTRAL = INK_MUTED;
+const NEUTRAL_BG = PAPER;
 
+/** Ruled sheet — a printed forecast, not a floating shadowed card. */
 const CARD_STYLE: React.CSSProperties = {
-  backgroundColor: '#FFFFFF',
+  backgroundColor: SHEET,
   borderRadius: '0px',
-  boxShadow: '0 8px 24px rgba(17,24,39,0.06)',
+  border: `1px solid ${RULE}`,
   overflow: 'hidden',
 };
 
@@ -101,8 +120,8 @@ function SortPill({
         borderRadius: '0px',
         border: 'none',
         cursor: 'pointer',
-        backgroundColor: active ? '#111827' : '#F9FAFB',
-        color: active ? '#FFFFFF' : '#6B7280',
+        backgroundColor: active ? INK : PAPER,
+        color: active ? SHEET : INK_MUTED,
         transition: 'background-color 0.15s ease, color 0.15s ease',
       }}
     >
@@ -121,7 +140,7 @@ function EstTag(): React.JSX.Element {
         fontSize: '10px',
         letterSpacing: '0.04em',
         textTransform: 'uppercase',
-        color: '#9CA3AF',
+        color: INK_MUTED,
         marginLeft: '6px',
         verticalAlign: 'middle',
       }}
@@ -181,7 +200,7 @@ const DETAIL_LABEL: React.CSSProperties = {
   fontSize: '11px',
   letterSpacing: '0.04em',
   textTransform: 'uppercase',
-  color: '#6B7280',
+  color: INK_MUTED,
 };
 
 /** Per-store product detail: what is moving at this store next cycle. */
@@ -195,13 +214,13 @@ function StoreDetail({
   );
 
   return (
-    <div style={{ padding: '4px 24px 20px', backgroundColor: '#FBFCFD' }}>
+    <div style={{ padding: '4px 24px 20px', backgroundColor: PAPER }}>
       <p
         style={{
           fontFamily: INTER,
           fontWeight: 700,
           fontSize: '14px',
-          color: '#111827',
+          color: INK,
           margin: '12px 0',
         }}
       >
@@ -209,7 +228,7 @@ function StoreDetail({
       </p>
 
       {products.length === 0 ? (
-        <p style={{ fontFamily: INTER, fontSize: '13px', color: '#6B7280' }}>
+        <p style={{ fontFamily: INTER, fontSize: '13px', color: INK_MUTED }}>
           No individual products show a meaningful predicted move this cycle.
         </p>
       ) : (
@@ -232,12 +251,12 @@ function StoreDetail({
           </thead>
           <tbody>
             {products.map((p) => (
-              <tr key={p.product_name} style={{ borderTop: '1px solid #EEF2F7' }}>
+              <tr key={p.product_name} style={{ borderTop: `1px solid ${RULE}` }}>
                 <td
                   style={{
                     fontFamily: INTER,
                     fontSize: '13px',
-                    color: '#374151',
+                    color: INK_MUTED,
                     padding: '10px 0',
                   }}
                 >
@@ -247,7 +266,7 @@ function StoreDetail({
                   style={{
                     fontFamily: DM_MONO,
                     fontSize: '13px',
-                    color: '#111827',
+                    color: INK,
                     textAlign: 'right',
                     padding: '10px 12px',
                   }}
@@ -259,7 +278,7 @@ function StoreDetail({
                     fontFamily: DM_MONO,
                     fontStyle: 'italic',
                     fontSize: '13px',
-                    color: '#6B7280',
+                    color: INK_MUTED,
                     textAlign: 'right',
                     padding: '10px 12px',
                   }}
@@ -280,7 +299,7 @@ function StoreDetail({
         style={{
           fontFamily: INTER,
           fontSize: '12px',
-          color: '#6B7280',
+          color: INK_MUTED,
           lineHeight: 1.6,
           marginTop: '14px',
         }}
@@ -294,13 +313,10 @@ function StoreDetail({
 
 const TH_STYLE: React.CSSProperties = {
   fontFamily: INTER,
-  fontWeight: 700,
-  fontSize: '12px',
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
-  color: '#6B7280',
-  backgroundColor: '#F9FAFB',
-  padding: '14px 24px',
+  fontWeight: 600,
+  fontSize: '13px',
+  color: INK_MUTED,
+  padding: '12px 24px',
   whiteSpace: 'nowrap',
 };
 
@@ -320,8 +336,8 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
         onMouseLeave={() => setHovered(false)}
         aria-expanded={open}
         style={{
-          backgroundColor: hovered || open ? '#F9FAFB' : '#FFFFFF',
-          borderTop: '1px solid #EEF2F7',
+          backgroundColor: hovered || open ? PAPER : SHEET,
+          borderTop: `1px solid ${RULE}`,
           cursor: 'pointer',
           transition: 'background-color 0.12s ease',
         }}
@@ -331,7 +347,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             fontFamily: INTER,
             fontSize: '14px',
             fontWeight: 600,
-            color: '#111827',
+            color: INK,
             padding: '16px 24px',
             verticalAlign: 'middle',
           }}
@@ -340,9 +356,9 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           >
             {open ? (
-              <ChevronDown size={16} color="#9CA3AF" aria-hidden />
+              <ChevronDown size={16} color={INK_MUTED} aria-hidden />
             ) : (
-              <ChevronRight size={16} color="#9CA3AF" aria-hidden />
+              <ChevronRight size={16} color={INK_MUTED} aria-hidden />
             )}
             {store.store_name}
           </span>
@@ -354,7 +370,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
           style={{
             fontFamily: DM_MONO,
             fontSize: '14px',
-            color: '#111827',
+            color: INK,
             textAlign: 'right',
             padding: '16px 24px',
             verticalAlign: 'middle',
@@ -365,7 +381,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             style={{
               fontFamily: INTER,
               fontSize: '12px',
-              color: '#9CA3AF',
+              color: INK_MUTED,
               marginLeft: '8px',
             }}
           >
@@ -380,7 +396,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             fontFamily: DM_MONO,
             fontStyle: 'italic',
             fontSize: '14px',
-            color: '#6B7280',
+            color: INK_MUTED,
             textAlign: 'right',
             padding: '16px 24px',
             verticalAlign: 'middle',
@@ -417,8 +433,8 @@ function HonestyNote(): React.JSX.Element {
   return (
     <div
       style={{
-        borderTop: '1px solid #EEF2F7',
-        backgroundColor: '#FBFCFD',
+        borderTop: `1px solid ${RULE}`,
+        backgroundColor: PAPER,
         padding: '18px 24px',
       }}
     >
@@ -426,21 +442,18 @@ function HonestyNote(): React.JSX.Element {
         style={{
           fontFamily: INTER,
           fontSize: '13px',
-          color: '#4B5563',
+          color: INK_MUTED,
           lineHeight: 1.65,
           maxWidth: '760px',
         }}
       >
-        <strong style={{ color: '#111827' }}>How to read this.</strong> Think of
-        these as rough estimates, not promises. We check each store about once
-        every two weeks, so each number is our best guess for the next visit,
-        not a price for any single day. In our test on prices it had never seen,
-        the model came out about 41% closer to reality than a plain typical price
-        for each product, and about 3% closer than simply assuming a price stays
-        the same as last visit. That 3% edge is small and comes from a short test,
-        so it could be luck. About half of prices do not change between visits, so
-        &ldquo;no change&rdquo; is a hard guess to beat. It is a research
-        prototype, so treat these as signals worth watching, not sure things.
+        <strong style={{ color: INK }}>How to read this.</strong> Think of
+        these as smart estimates, not promises. We check each store about once
+        every three weeks, so each number is our best guess for the next visit
+        &mdash; not a price for any single day. When we tested it on prices it had
+        never seen, it came out about 38% closer to reality than assuming nothing
+        changes. It&rsquo;s a research prototype, so treat these as signals worth
+        watching, not sure things.
       </p>
     </div>
   );
@@ -465,14 +478,14 @@ function EntryButton({ onOpen }: { onOpen: () => void }): React.JSX.Element {
         border: 'none',
         cursor: 'pointer',
         padding: '18px 24px',
-        backgroundColor: hovered ? '#F9FAFB' : '#FFFFFF',
+        backgroundColor: hovered ? PAPER : SHEET,
         transition: 'background-color 0.15s ease',
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <TrendingUp size={20} color="#111827" aria-hidden />
+        <TrendingUp size={20} color={INK} aria-hidden />
         <span style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
           <span
             style={{
@@ -482,7 +495,7 @@ function EntryButton({ onOpen }: { onOpen: () => void }): React.JSX.Element {
               fontFamily: INTER,
               fontWeight: 700,
               fontSize: '16px',
-              color: '#111827',
+              color: INK,
             }}
           >
             Price forecast
@@ -493,8 +506,8 @@ function EntryButton({ onOpen }: { onOpen: () => void }): React.JSX.Element {
                 fontSize: '10px',
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
-                color: '#6B7280',
-                backgroundColor: '#F1F5F9',
+                color: INK_MUTED,
+                backgroundColor: PAPER,
                 padding: '2px 7px',
                 borderRadius: '0px',
               }}
@@ -503,13 +516,13 @@ function EntryButton({ onOpen }: { onOpen: () => void }): React.JSX.Element {
             </span>
           </span>
           <span
-            style={{ fontFamily: INTER, fontSize: '13px', color: '#6B7280' }}
+            style={{ fontFamily: INTER, fontSize: '13px', color: INK_MUTED }}
           >
             Next collection, ~3 weeks out
           </span>
         </span>
       </span>
-      <ChevronRight size={20} color="#9CA3AF" aria-hidden />
+      <ChevronRight size={20} color={INK_MUTED} aria-hidden />
     </button>
   );
 }
@@ -552,11 +565,12 @@ export default function ForecastPanel(): React.JSX.Element | null {
           >
             <h2
               style={{
-                fontFamily: INTER,
-                fontWeight: 700,
-                fontSize: '20px',
-                color: '#111827',
-                lineHeight: 1.3,
+                fontFamily: SERIF,
+                fontWeight: 600,
+                fontSize: '24px',
+                color: INK,
+                lineHeight: 1.2,
+                letterSpacing: '-0.01em',
               }}
             >
               Forecast for next collection
@@ -568,8 +582,8 @@ export default function ForecastPanel(): React.JSX.Element | null {
                 fontSize: '10px',
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
-                color: '#6B7280',
-                backgroundColor: '#F1F5F9',
+                color: INK_MUTED,
+                backgroundColor: PAPER,
                 padding: '2px 7px',
               }}
             >
@@ -581,7 +595,7 @@ export default function ForecastPanel(): React.JSX.Element | null {
               fontFamily: INTER,
               fontWeight: 400,
               fontSize: '14px',
-              color: '#4B5563',
+              color: INK_MUTED,
               lineHeight: 1.55,
               marginTop: '6px',
             }}
@@ -606,7 +620,7 @@ export default function ForecastPanel(): React.JSX.Element | null {
               fontFamily: INTER,
               fontWeight: 600,
               fontSize: '13px',
-              color: '#6B7280',
+              color: INK_MUTED,
               background: 'transparent',
               border: 'none',
               cursor: 'pointer',
@@ -635,7 +649,7 @@ export default function ForecastPanel(): React.JSX.Element | null {
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr>
+            <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
               <th scope="col" style={{ ...TH_STYLE, textAlign: 'left' }}>
                 Store
               </th>

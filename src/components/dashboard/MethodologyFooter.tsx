@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { usePriceData } from '../../hooks/usePriceData';
+import { PAPER, INK, INK_MUTED, SERIF, SANS } from '../../theme/tokens';
 
-const INTER = "'Inter', sans-serif";
+const INTER = SANS;
 
 const HEADING_STYLE: React.CSSProperties = {
-  fontFamily: INTER,
-  fontWeight: 700,
-  fontSize: '13px',
-  textTransform: 'uppercase',
-  letterSpacing: '0.05em',
-  color: '#6B7280',
+  fontFamily: SERIF,
+  fontWeight: 600,
+  fontSize: '20px',
+  color: INK,
+  letterSpacing: '-0.01em',
   marginBottom: '14px',
 };
 
@@ -17,7 +17,7 @@ const BODY_STYLE: React.CSSProperties = {
   fontFamily: INTER,
   fontWeight: 400,
   fontSize: '15px',
-  color: '#4B5563',
+  color: INK_MUTED,
   lineHeight: 1.65,
   maxWidth: '760px',
 };
@@ -35,15 +35,14 @@ function OutlinedButton(): React.JSX.Element {
         fontFamily: INTER,
         fontWeight: 600,
         fontSize: '14px',
-        color: '#111827',
+        color: hovered ? PAPER : INK,
         textDecoration: 'none',
         padding: '11px 20px',
         borderRadius: '0px',
-        border: '1px solid #111827',
-        backgroundColor: hovered ? '#111827' : 'transparent',
+        border: `1px solid ${INK}`,
+        backgroundColor: hovered ? INK : 'transparent',
         transition: 'background-color 0.15s ease, color 0.15s ease',
         whiteSpace: 'nowrap',
-        ...(hovered ? { color: '#FFFFFF' } : null),
       }}
     >
       Download Full Dataset CSV
@@ -63,7 +62,7 @@ function MethodologyLink(): React.JSX.Element {
         fontFamily: INTER,
         fontWeight: 600,
         fontSize: '14px',
-        color: '#111827',
+        color: INK,
         textDecoration: hovered ? 'underline' : 'none',
         textUnderlineOffset: '3px',
         whiteSpace: 'nowrap',
@@ -86,8 +85,8 @@ export default function MethodologyFooter(): React.JSX.Element {
   return (
     <footer
       style={{
-        backgroundColor: '#F9FAFB',
-        borderTop: '1px solid #E5E7EB',
+        backgroundColor: PAPER,
+        borderTop: `2px solid ${INK}`,
       }}
     >
       <div

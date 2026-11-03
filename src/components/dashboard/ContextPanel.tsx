@@ -1,39 +1,45 @@
 import { usePriceData } from '../../hooks/usePriceData';
+import { PAPER, SHEET, INK, INK_MUTED, RULE, SERIF, SANS } from '../../theme/tokens';
 
-const INTER = "'Inter', sans-serif";
+const INTER = SANS;
 
 const CARD_STYLE: React.CSSProperties = {
-  backgroundColor: '#FFFFFF',
+  backgroundColor: SHEET,
   borderRadius: '0px',
-  boxShadow: '0 8px 24px rgba(17,24,39,0.06)',
+  border: `1px solid ${RULE}`,
   padding: '24px',
   height: '100%',
 };
 
 const HEADING_STYLE: React.CSSProperties = {
-  fontFamily: INTER,
-  fontWeight: 700,
-  fontSize: '16px',
-  color: '#111827',
-  lineHeight: 1.3,
+  fontFamily: SERIF,
+  fontWeight: 600,
+  fontSize: '20px',
+  color: INK,
+  lineHeight: 1.25,
+  letterSpacing: '-0.01em',
 };
 
 const PARAGRAPH_STYLE: React.CSSProperties = {
   fontFamily: INTER,
   fontWeight: 400,
   fontSize: '14px',
-  color: '#4B5563',
+  color: INK_MUTED,
   lineHeight: 1.6,
 };
 
+/**
+ * A caution, not a price signal — so it stays neutral ink (a ruled marginal
+ * note), never green/red. Colour on this page only ever means cheaper/pricier.
+ */
 const HIGHLIGHT_STYLE: React.CSSProperties = {
   fontFamily: INTER,
   fontWeight: 500,
   fontSize: '14px',
-  color: '#9A3412',
+  color: INK,
   lineHeight: 1.6,
-  backgroundColor: '#FFF7ED',
-  borderLeft: '3px solid #F97316',
+  backgroundColor: PAPER,
+  borderLeft: `3px solid ${INK}`,
   padding: '12px',
   borderRadius: '0px',
 };
@@ -42,7 +48,7 @@ const FOOTNOTE_STYLE: React.CSSProperties = {
   fontFamily: INTER,
   fontWeight: 400,
   fontSize: '12px',
-  color: '#9CA3AF',
+  color: INK_MUTED,
   lineHeight: 1.5,
 };
 

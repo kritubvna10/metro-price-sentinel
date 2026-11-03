@@ -1,14 +1,27 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Store } from '../../hooks/usePriceData';
+import {
+  PAPER,
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  RULE_INK,
+  SERIF,
+  SANS,
+  MONO,
+  CHEAPER,
+  CHEAPER_BG,
+  PRICIER,
+  PRICIER_BG,
+  FOCUS_RING,
+} from '../../theme/tokens';
 
 export interface StoreTableProps {
   /** Stores to list, as aggregated from the master price CSV. */
   stores: Store[];
 }
-
-const INTER = "'Inter', sans-serif";
-const DM_MONO = "'DM Mono', monospace";
 
 type SortKey = 'best' | 'expensive' | 'alpha';
 
@@ -42,10 +55,11 @@ const COLUMNS: ColumnDef[] = [
 /** Tailwind utility that collapses a cell on mobile and restores it at `md`. */
 const HIDE_ON_MOBILE = 'hidden md:table-cell';
 
+/** Ruled sheet — a printed table, not a floating shadowed card. */
 const CARD_STYLE: React.CSSProperties = {
-  backgroundColor: '#FFFFFF',
+  backgroundColor: SHEET,
   borderRadius: '0px',
-  boxShadow: '0 8px 24px rgba(17,24,39,0.06)',
+  border: `1px solid ${RULE}`,
   overflow: 'hidden',
 };
 
@@ -67,21 +81,25 @@ interface ChipStyle {
   label: string;
 }
 
-/** Maps a store's gap above the cheapest store to a colored chip. */
+/**
+ * Maps a store's gap above the cheapest store to a chip. Colour is reserved for
+ * the two ends of the price signal only: green marks the cheapest store, red
+ * marks a clearly pricier one. Everything in between stays neutral ink so the
+ * green/red cue never becomes background noise.
+ */
 function premiumChip(percentMore: number): ChipStyle {
-  // The cheapest store sits at the reference point: green, called out as such.
   if (percentMore <= 0) {
-    return { background: '#EAF6EF', color: '#2F855A', label: '0% — cheapest' };
+    return { background: CHEAPER_BG, color: CHEAPER, label: '0% — cheapest' };
   }
 
   const label = `+${Math.round(percentMore)}%`;
 
-  // Larger gaps read red; smaller gaps stay neutral.
   if (percentMore > 10) {
-    return { background: '#FBEDEA', color: '#B85C4A', label };
+    return { background: PRICIER_BG, color: PRICIER, label };
   }
 
-  return { background: '#F1F5F9', color: '#475569', label };
+  // Small gap: neutral, uncoloured — reads as "near the cheapest".
+  return { background: 'transparent', color: INK_MUTED, label };
 }
 
 function PremiumChip({ percentMore }: { percentMore: number }): React.JSX.Element {
@@ -90,8 +108,8 @@ function PremiumChip({ percentMore }: { percentMore: number }): React.JSX.Elemen
     <span
       style={{
         display: 'inline-block',
-        fontFamily: INTER,
-        fontWeight: 600,
+        fontFamily: MONO,
+        fontWeight: 500,
         fontSize: '13px',
         lineHeight: 1,
         padding: '6px 10px',
@@ -121,17 +139,17 @@ function SortPill({
       onClick={() => onSelect(option.key)}
       aria-pressed={active}
       style={{
-        fontFamily: INTER,
+        fontFamily: SANS,
         fontWeight: 600,
         fontSize: '13px',
         lineHeight: 1,
         padding: '9px 16px',
         borderRadius: '0px',
-        border: 'none',
+        border: `1px solid ${active ? INK : RULE}`,
         cursor: 'pointer',
-        backgroundColor: active ? '#111827' : '#F9FAFB',
-        color: active ? '#FFFFFF' : '#6B7280',
-        transition: 'background-color 0.15s ease, color 0.15s ease',
+        backgroundColor: active ? INK : 'transparent',
+        color: active ? PAPER : INK_MUTED,
+        transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
       }}
     >
       {option.label}
@@ -157,24 +175,22 @@ function StoreFilter({
         display: 'flex',
         flexDirection: 'column',
         gap: '4px',
-        backgroundColor: '#F9FAFB',
-        border: '1px solid #E5E7EB',
+        backgroundColor: PAPER,
+        border: `1px solid ${focused ? INK : RULE}`,
         borderRadius: '0px',
         padding: '8px 12px',
         cursor: 'pointer',
         minWidth: '200px',
-        boxShadow: focused ? '0 0 0 3px rgba(37,99,235,0.24)' : 'none',
-        transition: 'box-shadow 0.15s ease',
+        boxShadow: focused ? FOCUS_RING : 'none',
+        transition: 'box-shadow 0.15s ease, border-color 0.15s ease',
       }}
     >
       <span
         style={{
-          fontFamily: INTER,
-          fontSize: '11px',
-          fontWeight: 500,
-          color: '#6B7280',
-          textTransform: 'uppercase',
-          letterSpacing: '0.04em',
+          fontFamily: SANS,
+          fontSize: '12px',
+          fontWeight: 600,
+          color: INK_MUTED,
         }}
       >
         Store
@@ -192,10 +208,10 @@ function StoreFilter({
             border: 'none',
             outline: 'none',
             background: 'transparent',
-            fontFamily: INTER,
+            fontFamily: SANS,
             fontSize: '14px',
             fontWeight: 600,
-            color: '#111827',
+            color: INK,
             cursor: 'pointer',
             width: '100%',
             paddingRight: '22px',
@@ -209,7 +225,7 @@ function StoreFilter({
         </select>
         <ChevronDown
           size={16}
-          color="#9CA3AF"
+          color={INK_MUTED}
           style={{ position: 'absolute', right: 0, pointerEvents: 'none' }}
         />
       </div>
@@ -218,31 +234,28 @@ function StoreFilter({
 }
 
 const TH_STYLE: React.CSSProperties = {
-  fontFamily: INTER,
-  fontWeight: 700,
-  fontSize: '12px',
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
-  color: '#6B7280',
-  backgroundColor: '#F9FAFB',
+  fontFamily: SANS,
+  fontWeight: 600,
+  fontSize: '13px',
+  color: INK_MUTED,
   textAlign: 'left',
-  padding: '14px 24px',
+  padding: '12px 24px',
   whiteSpace: 'nowrap',
 };
 
 const TD_TEXT_STYLE: React.CSSProperties = {
-  fontFamily: INTER,
+  fontFamily: SANS,
   fontSize: '14px',
-  color: '#374151',
+  color: INK_MUTED,
   padding: '16px 24px',
   verticalAlign: 'middle',
 };
 
 const TD_NUM_STYLE: React.CSSProperties = {
   ...TD_TEXT_STYLE,
-  fontFamily: DM_MONO,
+  fontFamily: MONO,
   textAlign: 'right',
-  color: '#111827',
+  color: INK,
 };
 
 function StoreRow({ store }: { store: Store }): React.JSX.Element {
@@ -253,12 +266,12 @@ function StoreRow({ store }: { store: Store }): React.JSX.Element {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        backgroundColor: hovered ? '#F9FAFB' : '#FFFFFF',
-        borderTop: '1px solid #EEF2F7',
+        backgroundColor: hovered ? PAPER : 'transparent',
+        borderTop: `1px solid ${RULE}`,
         transition: 'background-color 0.12s ease',
       }}
     >
-      <td style={{ ...TD_TEXT_STYLE, fontWeight: 600, color: '#111827' }}>
+      <td style={{ ...TD_TEXT_STYLE, fontWeight: 600, color: INK }}>
         {store.name}
       </td>
       <td className={HIDE_ON_MOBILE} style={TD_TEXT_STYLE}>
@@ -318,21 +331,22 @@ export default function StoreTable({ stores }: StoreTableProps): React.JSX.Eleme
         <div>
           <h2
             style={{
-              fontFamily: INTER,
-              fontWeight: 700,
-              fontSize: '20px',
-              color: '#111827',
-              lineHeight: 1.3,
+              fontFamily: SERIF,
+              fontWeight: 600,
+              fontSize: '24px',
+              color: INK,
+              lineHeight: 1.2,
+              letterSpacing: '-0.01em',
             }}
           >
             Store-level results
           </h2>
           <p
             style={{
-              fontFamily: INTER,
+              fontFamily: SANS,
               fontWeight: 400,
               fontSize: '14px',
-              color: '#4B5563',
+              color: INK_MUTED,
               lineHeight: 1.55,
               marginTop: '6px',
             }}
@@ -374,7 +388,7 @@ export default function StoreTable({ stores }: StoreTableProps): React.JSX.Eleme
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr>
+            <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
               {COLUMNS.map((column) => (
                 <th
                   key={column.label}

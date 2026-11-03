@@ -11,7 +11,7 @@ function storeLabel(name: string, city: string): string {
 }
 
 export default function FindingSection(): React.JSX.Element | null {
-  const { stores, loading, dateRangeLabel, observationCount } = usePriceData('All');
+  const { stores, loading, observationCount } = usePriceData('All');
   const { cheapest, priciest, perTrip } = storeChoicePremium(stores);
 
   // The finding is the real store-to-store gap; show nothing until the CSV
@@ -36,7 +36,7 @@ export default function FindingSection(): React.JSX.Element | null {
             className="text-xs tracking-[0.2em] uppercase mb-8"
             style={{ fontFamily: "'DM Mono', monospace", color: '#6B7280' }}
           >
-            This Week&rsquo;s Finding
+            Current Finding
           </p>
 
           <blockquote>
@@ -58,7 +58,7 @@ export default function FindingSection(): React.JSX.Element | null {
             className="mt-8 text-sm"
             style={{ fontFamily: "'DM Mono', monospace", color: '#6B7280' }}
           >
-            {cheapest.name} vs {priciest.name} · {dateRangeLabel} ·{' '}
+            {cheapest.name} vs {priciest.name} · most recent snapshot per store ·{' '}
             {observationCount.toLocaleString()} prices collected
           </p>
         </motion.div>

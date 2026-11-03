@@ -1,6 +1,16 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Store } from '../../hooks/usePriceData';
+import {
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  SANS,
+  MONO,
+  CHEAPER,
+  PRICIER,
+} from '../../theme/tokens';
 
 export interface KpiRowProps {
   /** Stores in view, as aggregated from the master price CSV. */
@@ -9,8 +19,8 @@ export interface KpiRowProps {
   cheapestCost: number;
 }
 
-const INTER = "'Inter', sans-serif";
-const DM_MONO = "'DM Mono', monospace";
+const INTER = SANS;
+const DM_MONO = MONO;
 
 interface KpiValues {
   /** Cheapest basket cost in view (the reference store's cost). */
@@ -51,14 +61,14 @@ function computeKpis(stores: Store[], cheapestCost: number): KpiValues {
  * divider color between cells, so they read as a single unit at every breakpoint.
  */
 const PANEL_STYLE: React.CSSProperties = {
-  backgroundColor: '#EEF2F7',
+  backgroundColor: RULE,
   borderRadius: '0px',
-  boxShadow: '0 8px 24px rgba(17,24,39,0.06)',
+  border: `1px solid ${RULE}`,
   overflow: 'hidden',
 };
 
 const CELL_STYLE: React.CSSProperties = {
-  backgroundColor: '#FFFFFF',
+  backgroundColor: SHEET,
   padding: '20px',
   display: 'flex',
   flexDirection: 'column',
@@ -69,20 +79,20 @@ const LABEL_STYLE: React.CSSProperties = {
   fontFamily: INTER,
   fontSize: '13px',
   fontWeight: 600,
-  color: '#6B7280',
+  color: INK_MUTED,
 };
 
 const DESCRIPTION_STYLE: React.CSSProperties = {
   fontFamily: INTER,
   fontSize: '13px',
   fontWeight: 400,
-  color: '#6B7280',
+  color: INK_MUTED,
   lineHeight: 1.5,
 };
 
-/** Neutral for small gaps above the cheapest store, red as the gap grows. */
+/** Neutral ink for small gaps above the cheapest store, red as the gap grows. */
 function premiumColor(pct: number): string {
-  return pct > 5 ? '#B85C4A' : '#475569';
+  return pct > 5 ? PRICIER : INK;
 }
 
 /** Formats a non-negative gap above the cheapest store, e.g. "+12%". */
@@ -142,13 +152,13 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
 
   const premiumHue = premiumColor(maxPercentMore);
   const yearlyHue =
-    yearlyImpact > 0 ? '#B85C4A' : yearlyImpact < 0 ? '#2F855A' : '#475569';
+    yearlyImpact > 0 ? PRICIER : yearlyImpact < 0 ? CHEAPER : INK;
 
   return (
     <section style={PANEL_STYLE}>
       <div
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-        style={{ gap: '1px', backgroundColor: '#EEF2F7' }}
+        style={{ gap: '1px', backgroundColor: RULE }}
       >
       {/* Card 1 — Selected basket cost */}
       <article style={CELL_STYLE}>
@@ -160,13 +170,13 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
               fontFamily: DM_MONO,
               fontSize: '36px',
               fontWeight: 600,
-              color: '#111827',
+              color: INK,
               lineHeight: 1,
             }}
           >
             {formatCost(cheapest)}
           </AnimatedValue>
-          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: '#6B7280' }}>
+          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED }}>
             /week
           </span>
         </div>
@@ -184,7 +194,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
             fontFamily: INTER,
             fontSize: '20px',
             fontWeight: 700,
-            color: '#111827',
+            color: INK,
             lineHeight: 1.25,
           }}
         >
@@ -231,7 +241,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
           >
             {formatDollars(yearlyImpact)}
           </AnimatedValue>
-          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: '#6B7280' }}>
+          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED }}>
             /year
           </span>
         </div>

@@ -3,6 +3,23 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { usePriceData, storeChoicePremium } from '../hooks/usePriceData';
+import { PAPER, SHEET, INK, INK_MUTED, RULE, SERIF, SANS, MONO } from '../theme/tokens';
+
+/** Tracks the OS "reduce motion" setting so we can skip the count-up + entrances. */
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handler = (): void => setReduced(mq.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+  return reduced;
+}
 
 function useCountUp(target: number, duration: number, start: boolean): number {
   const [count, setCount] = useState(0);
@@ -32,87 +49,155 @@ function useCountUp(target: number, duration: number, start: boolean): number {
 export default function HeroSection(): React.JSX.Element {
   const { stores } = usePriceData('All');
   const { annual } = storeChoicePremium(stores);
-  const count = useCountUp(annual, 1.5, true);
+  const reduced = usePrefersReducedMotion();
+  const animated = useCountUp(annual, 1.5, !reduced);
+  const count = reduced ? annual : animated;
   const navigate = useNavigate();
 
+  const rise = (delay: number) =>
+    reduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 20 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay },
+        };
+
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center text-center bg-[#F9FAFB] pt-14 relative">
-      <div className="max-w-5xl mx-auto px-6 flex flex-col items-center gap-8">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0 }}
-          className="text-xs tracking-[0.2em] uppercase"
-          style={{ fontFamily: "'DM Mono', monospace", color: '#6B7280' }}
-        >
-          Metro Vancouver Grocery Affordability Tracker
-        </motion.p>
+    <section
+      className="min-h-screen flex flex-col justify-center pt-14 relative"
+      style={{ backgroundColor: PAPER }}
+    >
+      <div className="max-w-5xl mx-auto px-6 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-14 lg:items-center">
+          {/* Left: kicker + headline + CTAs */}
+          <div className="flex flex-col gap-6">
+            <motion.p
+              {...rise(0)}
+              className="text-xs uppercase"
+              style={{
+                fontFamily: SANS,
+                fontWeight: 600,
+                letterSpacing: '0.14em',
+                color: INK_MUTED,
+              }}
+            >
+              Metro Vancouver grocery affordability tracker
+            </motion.p>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight"
-          style={{ fontFamily: "'Inter', sans-serif", color: '#111827' }}
-        >
-          Who pays more for groceries in Metro Vancouver?
-        </motion.h1>
+            <motion.h1
+              {...rise(0.12)}
+              className="text-4xl sm:text-5xl lg:text-[56px]"
+              style={{
+                fontFamily: SERIF,
+                fontWeight: 600,
+                color: INK,
+                lineHeight: 1.05,
+                letterSpacing: '-0.02em',
+              }}
+            >
+              Who pays more for groceries in Metro Vancouver?
+            </motion.h1>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col items-center gap-3"
-        >
-          <div
-            className="text-7xl sm:text-8xl font-bold tabular-nums"
-            style={{ fontFamily: "'DM Mono', monospace", color: '#F97316' }}
-          >
-            ${count.toLocaleString()}
+            <motion.p
+              {...rise(0.24)}
+              className="text-lg"
+              style={{ fontFamily: SANS, color: INK_MUTED, maxWidth: '460px', lineHeight: 1.6 }}
+            >
+              The same basket of food, priced at 22 stores across the region — and the
+              gap between the cheapest and the rest.
+            </motion.p>
+
+            <motion.div {...rise(0.36)} className="flex flex-col sm:flex-row gap-3 pt-1">
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="px-6 py-3 font-semibold transition-opacity hover:opacity-90"
+                style={{ backgroundColor: INK, color: PAPER, fontFamily: SANS, borderRadius: '0px' }}
+              >
+                Explore the data
+              </button>
+              <a
+                href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
+                download
+                className="px-6 py-3 font-semibold text-center transition-colors"
+                style={{
+                  border: `1px solid ${INK}`,
+                  color: INK,
+                  fontFamily: SANS,
+                  borderRadius: '0px',
+                  textDecoration: 'none',
+                }}
+              >
+                Download dataset
+              </a>
+            </motion.div>
           </div>
-          <p
-            className="text-lg"
-            style={{ fontFamily: "'Inter', sans-serif", color: '#6B7280' }}
-          >
-            per year, the store-choice premium on the same basket
-          </p>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.45 }}
-          className="flex flex-col sm:flex-row gap-4"
-        >
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="px-6 py-3 rounded-none font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: '#F97316', fontFamily: "'Inter', sans-serif" }}
-          >
-            Explore the Data
-          </button>
-          <a
-            href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
-            download
-            className="px-6 py-3 rounded-none font-semibold transition-colors hover:bg-orange-50"
+          {/* Right: the headline stat, as a ruled front-page stat box. */}
+          <motion.figure
+            {...rise(0.24)}
             style={{
-              border: '2px solid #F97316',
-              color: '#F97316',
-              fontFamily: "'Inter', sans-serif",
+              backgroundColor: SHEET,
+              border: `1px solid ${RULE}`,
+              borderTop: `3px solid ${INK}`,
+              padding: '28px',
+              margin: 0,
             }}
           >
-            Download Dataset
-          </a>
-        </motion.div>
+            <figcaption
+              className="uppercase"
+              style={{
+                fontFamily: SANS,
+                fontWeight: 700,
+                fontSize: '11px',
+                letterSpacing: '0.08em',
+                color: INK_MUTED,
+              }}
+            >
+              The store-choice premium
+            </figcaption>
+            <div
+              className="tabular-nums"
+              style={{
+                fontFamily: MONO,
+                fontWeight: 500,
+                fontSize: 'clamp(52px, 8vw, 76px)',
+                color: INK,
+                lineHeight: 1.05,
+                marginTop: '10px',
+              }}
+            >
+              ${count.toLocaleString()}
+            </div>
+            <p
+              style={{
+                fontFamily: SANS,
+                fontSize: '15px',
+                color: INK_MUTED,
+                lineHeight: 1.55,
+                marginTop: '8px',
+              }}
+            >
+              a year, paid by a household that shops at an average store instead of the
+              cheapest — on the very same basket.
+            </p>
+          </motion.figure>
+        </div>
       </div>
 
-      <motion.div
-        className="absolute bottom-8"
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-      >
-        <ChevronDown size={28} style={{ color: '#6B7280' }} />
-      </motion.div>
+      {reduced ? (
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
+          <ChevronDown size={28} style={{ color: INK_MUTED }} />
+        </div>
+      ) : (
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        >
+          <ChevronDown size={28} style={{ color: INK_MUTED }} />
+        </motion.div>
+      )}
     </section>
   );
 }

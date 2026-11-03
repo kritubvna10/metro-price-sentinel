@@ -2,6 +2,15 @@ import { useState } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BASKET_OPTIONS } from './basketOptions';
+import {
+  PAPER,
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  SANS,
+  FOCUS_RING,
+} from '../../theme/tokens';
 
 export type FilterKey = 'city' | 'basket' | 'chain';
 
@@ -37,28 +46,22 @@ function FilterPill({ label, value, options, onChange }: FilterPillProps): React
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '4px',
-        backgroundColor: active ? '#FFFFFF' : '#F9FAFB',
-        border: '1px solid #E5E7EB',
+        gap: '5px',
+        backgroundColor: active ? SHEET : PAPER,
+        border: `1px solid ${active ? INK : RULE}`,
         borderRadius: '0px',
-        padding: '12px 14px',
+        padding: '10px 14px',
         cursor: 'pointer',
-        boxShadow: focused
-          ? '0 0 0 3px rgba(37,99,235,0.24)'
-          : hovered
-            ? '0 4px 12px rgba(17,24,39,0.08)'
-            : 'none',
-        transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
+        boxShadow: focused ? FOCUS_RING : 'none',
+        transition: 'background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease',
       }}
     >
       <span
         style={{
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: SANS,
           fontSize: '12px',
-          fontWeight: 500,
-          color: '#6B7280',
-          textTransform: 'uppercase',
-          letterSpacing: '0.04em',
+          fontWeight: 600,
+          color: INK_MUTED,
         }}
       >
         {label}
@@ -77,10 +80,10 @@ function FilterPill({ label, value, options, onChange }: FilterPillProps): React
             border: 'none',
             outline: 'none',
             background: 'transparent',
-            fontFamily: "'Inter', sans-serif",
+            fontFamily: SANS,
             fontSize: '15px',
             fontWeight: 600,
-            color: '#111827',
+            color: INK,
             cursor: 'pointer',
             width: '100%',
             paddingRight: '22px',
@@ -94,7 +97,7 @@ function FilterPill({ label, value, options, onChange }: FilterPillProps): React
         </select>
         <ChevronDown
           size={16}
-          color="#9CA3AF"
+          color={INK_MUTED}
           style={{ position: 'absolute', right: 0, pointerEvents: 'none' }}
         />
       </div>
@@ -118,15 +121,16 @@ function ResetButton({ onReset }: { onReset: () => void }): React.JSX.Element {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: SANS,
         fontSize: '14px',
         fontWeight: 600,
-        color: '#4B5563',
+        color: INK_MUTED,
         background: 'none',
         border: 'none',
         cursor: 'pointer',
         padding: '0 8px',
         textDecoration: hovered ? 'underline' : 'none',
+        textUnderlineOffset: '3px',
       }}
     >
       Reset
@@ -163,7 +167,7 @@ function FilterDrawer({
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundColor: 'rgba(0,0,0,0.4)',
+              backgroundColor: 'rgba(28,27,24,0.45)',
             }}
           />
           <motion.div
@@ -181,9 +185,9 @@ function FilterDrawer({
               bottom: 0,
               maxHeight: '85vh',
               overflowY: 'auto',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: SHEET,
               borderRadius: '0px',
-              boxShadow: '0 -8px 32px rgba(17,24,39,0.16)',
+              borderTop: `2px solid ${INK}`,
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
@@ -193,10 +197,10 @@ function FilterDrawer({
             <header className="flex items-center justify-between">
               <h2
                 style={{
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: SANS,
                   fontSize: '17px',
                   fontWeight: 700,
-                  color: '#111827',
+                  color: INK,
                 }}
               >
                 Filter results
@@ -213,9 +217,9 @@ function FilterDrawer({
                   width: '36px',
                   height: '36px',
                   borderRadius: '0px',
-                  border: 'none',
-                  background: '#F3F4F6',
-                  color: '#374151',
+                  border: `1px solid ${RULE}`,
+                  background: PAPER,
+                  color: INK,
                   cursor: 'pointer',
                 }}
               >
@@ -241,11 +245,11 @@ function FilterDrawer({
                 type="button"
                 onClick={onClose}
                 style={{
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: SANS,
                   fontSize: '15px',
                   fontWeight: 600,
-                  color: '#FFFFFF',
-                  backgroundColor: '#111827',
+                  color: PAPER,
+                  backgroundColor: INK,
                   border: 'none',
                   borderRadius: '0px',
                   padding: '12px 24px',
@@ -288,9 +292,9 @@ export default function FilterBar({
     <section
       className="sticky top-4 z-20"
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: SHEET,
         borderRadius: '0px',
-        boxShadow: '0 8px 24px rgba(17,24,39,0.06)',
+        border: `1px solid ${RULE}`,
         padding: '16px',
       }}
     >
@@ -317,24 +321,21 @@ export default function FilterBar({
       <button
         type="button"
         onClick={() => setDrawerOpen(true)}
-        className="w-full md:hidden"
+        className="flex w-full items-center justify-center md:hidden"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
           gap: '10px',
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: SANS,
           fontSize: '15px',
           fontWeight: 600,
-          color: '#111827',
-          backgroundColor: '#F9FAFB',
-          border: '1px solid #E5E7EB',
+          color: INK,
+          backgroundColor: PAPER,
+          border: `1px solid ${RULE}`,
           borderRadius: '0px',
           padding: '14px 16px',
           cursor: 'pointer',
         }}
       >
-        <SlidersHorizontal size={16} color="#6B7280" />
+        <SlidersHorizontal size={16} color={INK_MUTED} />
         Filter results
         {activeCount > 0 ? ` · ${activeCount} active` : ''}
       </button>
