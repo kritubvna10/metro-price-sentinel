@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { usePriceData } from '../hooks/usePriceData';
+import { usePriceData, formatPercentMore } from '../hooks/usePriceData';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -25,7 +25,8 @@ function PremiumRow({
   inView: boolean;
 }): React.JSX.Element {
   const [hovered, setHovered] = useState(false);
-  const isCheapest = datum.percentMore < 0.5;
+  // Only the cheapest store itself (exactly 0%) earns the label; ties at 0 all do.
+  const isCheapest = datum.percentMore === 0;
   const color = isCheapest ? CHEAPEST_COLOR : ABOVE_COLOR;
   const widthPct = maxPercent > 0 ? (datum.percentMore / maxPercent) * 100 : 0;
 
@@ -41,9 +42,10 @@ function PremiumRow({
       }}
     >
       <span
-        className="shrink-0 truncate text-right"
+        className="shrink-0 text-right w-[136px] sm:w-[168px]"
         style={{
-          width: '120px',
+          lineHeight: 1.25,
+          overflowWrap: 'anywhere',
           fontFamily: INTER,
           fontSize: '13px',
           fontWeight: hovered ? 700 : 500,
@@ -81,7 +83,7 @@ function PremiumRow({
         className="shrink-0 tabular-nums text-right"
         style={{ width: '68px', fontFamily: DM_MONO, fontSize: '13px', fontWeight: 600, color }}
       >
-        {isCheapest ? 'cheapest' : `+${Math.round(datum.percentMore)}%`}
+        {isCheapest ? 'cheapest' : formatPercentMore(datum.percentMore)}
       </span>
     </div>
   );
@@ -126,7 +128,7 @@ export default function StorePremiumChart(): React.JSX.Element | null {
           <div ref={ref} className="bg-white border p-6" style={{ borderColor: '#E5E7EB' }}>
             {/* Header aligned to the row layout, with the reference marker at the left. */}
             <div className="flex items-center gap-3" style={{ marginBottom: '8px' }}>
-              <span style={{ width: '120px' }} className="shrink-0" />
+              <span className="shrink-0 w-[136px] sm:w-[168px]" />
               <div className="relative flex-1" style={{ height: '16px' }}>
                 <span
                   className="absolute whitespace-nowrap"

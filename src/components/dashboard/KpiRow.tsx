@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { Store } from '../../hooks/usePriceData';
+import { formatPercentMore, type Store } from '../../hooks/usePriceData';
 import {
   SHEET,
   INK,
@@ -93,11 +93,6 @@ const DESCRIPTION_STYLE: React.CSSProperties = {
 /** Neutral ink for small gaps above the cheapest store, red as the gap grows. */
 function premiumColor(pct: number): string {
   return pct > 5 ? PRICIER : INK;
-}
-
-/** Formats a non-negative gap above the cheapest store, e.g. "+12%". */
-function formatPercentMore(pct: number): string {
-  return `+${Math.round(pct)}%`;
 }
 
 /** Formats a whole-dollar basket cost, e.g. "$142". */

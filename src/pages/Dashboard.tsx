@@ -232,6 +232,14 @@ export default function Dashboard(): React.JSX.Element {
 
   const isEmpty = filteredStores.length === 0;
 
+  // Restore the page title the visitor arrived with when leaving the dashboard.
+  useEffect(() => {
+    const previous = document.title;
+    return () => {
+      document.title = previous;
+    };
+  }, []);
+
   // Keep the document title in step with how many stores are in view.
   useEffect(() => {
     if (loading) {

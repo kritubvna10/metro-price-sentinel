@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { usePriceData } from '../hooks/usePriceData';
 import { PAPER, INK, SERIF, SANS, MONO } from '../theme/tokens';
 
@@ -47,15 +48,15 @@ export default function Footer(): React.JSX.Element {
             >
               Download Full Dataset CSV
             </a>
-            <button
-              type="button"
+            <Link
+              to="/methodology"
               className="px-4 py-2 rounded-none text-sm font-medium border transition-colors hover:bg-white/10 text-left"
               style={linkStyle}
             >
               Methodology &amp; Sources
-            </button>
+            </Link>
             <a
-              href="https://github.com/kritubvnasharma/metro-price-sentinel"
+              href="https://github.com/kritubvna10/metro-price-sentinel"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-none text-sm font-medium border transition-colors hover:bg-white/10 text-left"
@@ -69,9 +70,6 @@ export default function Footer(): React.JSX.Element {
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold mb-1" style={{ fontFamily: SANS, color: PAPER }}>
               Data sources:
-            </p>
-            <p className="text-sm" style={{ fontFamily: SANS, color: PAPER_60 }}>
-              Statistics Canada Table 18-10-0245-01
             </p>
             <p className="text-sm" style={{ fontFamily: SANS, color: PAPER_60 }}>
               Store prices: Direct collection via scraping

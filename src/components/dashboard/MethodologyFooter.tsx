@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { usePriceData } from '../../hooks/usePriceData';
 import { PAPER, INK, INK_MUTED, SERIF, SANS } from '../../theme/tokens';
 
@@ -53,8 +54,8 @@ function OutlinedButton(): React.JSX.Element {
 function MethodologyLink(): React.JSX.Element {
   const [hovered, setHovered] = useState(false);
   return (
-    <a
-      href="/methodology"
+    <Link
+      to="/methodology"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className="block w-full text-center md:inline-block md:w-auto md:text-left"
@@ -69,7 +70,7 @@ function MethodologyLink(): React.JSX.Element {
       }}
     >
       Read Methodology
-    </a>
+    </Link>
   );
 }
 

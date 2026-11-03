@@ -26,9 +26,10 @@ import {
  *
  * A compact, secondary feature next to the live data: a collapsed entry point
  * that expands into a per-store forecast for each store's NEXT collection cycle.
- * Everything here is an estimate for the next visit (~3 weeks out), never a
- * per-day figure — the model has no intra-week resolution, so no calendar, no
- * "best day", no per-day price appears anywhere in this component.
+ * Everything here is an estimate for the next visit (dates come from the
+ * forecast file's `forecast_window`), never a per-day figure — the model has
+ * no intra-week resolution, so no calendar, no "best day", no per-day price
+ * appears anywhere in this component.
  */
 
 const INTER = SANS;
@@ -64,6 +65,29 @@ function shortDate(iso: string): string {
   const day = Number.parseInt(d, 10);
   if (!y || Number.isNaN(mi) || mi < 0 || mi > 11 || Number.isNaN(day)) return iso;
   return `${MONTHS_SHORT[mi]} ${day}`;
+}
+
+/**
+ * "2026-11-03 to 2026-11-10" → "Nov 3 to Nov 10, 2026" (or with a year on each
+ * end when the window crosses New Year). Returns the raw string if unparseable.
+ */
+function formatWindow(range: string): string {
+  const [start, end] = range.split(' to ').map((part) => part.trim());
+  if (!start || !end) return range;
+  const startYear = start.split('-')[0];
+  const endYear = end.split('-')[0];
+  const a = shortDate(start);
+  const b = shortDate(end);
+  if (a === start || b === end) return range;
+  return startYear === endYear
+    ? `${a} to ${b}, ${endYear}`
+    : `${a}, ${startYear} to ${b}, ${endYear}`;
+}
+
+/** "2026-10-27" → "Oct 27, 2026". Returns the raw string if unparseable. */
+function longDate(iso: string): string {
+  const short = shortDate(iso);
+  return short === iso ? iso : `${short}, ${iso.split('-')[0]}`;
 }
 
 function money(n: number): string {
@@ -460,7 +484,13 @@ function HonestyNote(): React.JSX.Element {
 }
 
 /** Collapsed entry point (spec §COMPONENT 1). */
-function EntryButton({ onOpen }: { onOpen: () => void }): React.JSX.Element {
+function EntryButton({
+  onOpen,
+  windowLabel,
+}: {
+  onOpen: () => void;
+  windowLabel: string;
+}): React.JSX.Element {
   const [hovered, setHovered] = useState(false);
   return (
     <button
@@ -518,7 +548,7 @@ function EntryButton({ onOpen }: { onOpen: () => void }): React.JSX.Element {
           <span
             style={{ fontFamily: INTER, fontSize: '13px', color: INK_MUTED }}
           >
-            Next collection, ~3 weeks out
+            {windowLabel ? `Forecast for ${windowLabel}` : 'Forecast for the next collection'}
           </span>
         </span>
       </span>
@@ -537,6 +567,9 @@ export default function ForecastPanel(): React.JSX.Element | null {
     [forecast, sortKey],
   );
 
+  const windowLabel = forecast?.forecast_window ? formatWindow(forecast.forecast_window) : '';
+  const generatedLabel = forecast?.generated_on ? longDate(forecast.generated_on) : '';
+
   // The forecast is a secondary, optional feature: if the file is missing,
   // still loading, or empty, render nothing rather than an error surface.
   if (loading || error || !forecast || forecast.stores.length === 0) {
@@ -544,7 +577,7 @@ export default function ForecastPanel(): React.JSX.Element | null {
   }
 
   if (!open) {
-    return <EntryButton onOpen={() => setOpen(true)} />;
+    return <EntryButton onOpen={() => setOpen(true)} windowLabel={windowLabel} />;
   }
 
   return (
@@ -600,8 +633,21 @@ export default function ForecastPanel(): React.JSX.Element | null {
               marginTop: '6px',
             }}
           >
-            Predicted basket cost when each store is next visited (around 17 to 21
-            September 2026). Estimates, not guarantees.
+            Predicted basket cost when each store is next visited
+            {windowLabel ? ` (${windowLabel})` : ''}. Estimates, not guarantees.
+            {generatedLabel ? ` Generated ${generatedLabel}.` : ''}
+          </p>
+          <p
+            style={{
+              fontFamily: INTER,
+              fontWeight: 400,
+              fontSize: '13px',
+              color: INK_MUTED,
+              lineHeight: 1.55,
+              marginTop: '6px',
+            }}
+          >
+            Forecast totals use all tracked items and do not change with the filters above.
           </p>
         </div>
 

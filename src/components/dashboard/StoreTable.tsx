@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import type { Store } from '../../hooks/usePriceData';
+import { formatPercentMore, type Store } from '../../hooks/usePriceData';
 import {
   PAPER,
   SHEET,
@@ -92,7 +92,7 @@ function premiumChip(percentMore: number): ChipStyle {
     return { background: CHEAPER_BG, color: CHEAPER, label: '0% — cheapest' };
   }
 
-  const label = `+${Math.round(percentMore)}%`;
+  const label = formatPercentMore(percentMore);
 
   if (percentMore > 10) {
     return { background: PRICIER_BG, color: PRICIER, label };

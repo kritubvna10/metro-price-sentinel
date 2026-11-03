@@ -29,7 +29,7 @@ export interface PriceData {
   dateRangeLabel: string;
   /** Distinct stores present in the file (basket-independent). */
   storeCount: number;
-  /** Total price rows in the file (basket-independent). */
+  /** Rows with a numeric `price_cad` above 0 (basket-independent). */
   observationCount: number;
   /** Distinct store × collection_date snapshots in the file (basket-independent). */
   snapshotCount: number;
@@ -40,6 +40,7 @@ export interface PriceData {
 /** One row of the master CSV; only the columns we aggregate on are typed. */
 export interface RawRow {
   store_name: string;
+  product_name: string;
   price_cad: string;
   available: string;
   persona: string;
@@ -67,18 +68,40 @@ const PERSONA_BY_SLUG: Record<string, string> = {
   others: 'Others',
 };
 
-/** Maps a store name to its city using the substrings present in the name. */
+/**
+ * Exact store name to city map. Names match the CSV's `store_name` column
+ * verbatim (after trimming), so no store is guessed from a substring.
+ */
+const CITY_BY_STORE: Record<string, string> = {
+  'CHALO! FreshCo 138 St & 72 Ave': 'Surrey',
+  'FreshCo No 2 & Blundell': 'Richmond',
+  'No Frills Burnaby Hastings': 'Burnaby',
+  'No Frills Coquitlam': 'Coquitlam',
+  'No Frills Delta': 'Delta',
+  'No Frills Hastings Vancouver': 'Vancouver',
+  'No Frills Surrey': 'Surrey',
+  'Real Canadian Superstore Seymour Blvd': 'North Vancouver',
+  'Save-On-Foods Cambie Street Vancouver': 'Vancouver',
+  'Save-On-Foods Coquitlam': 'Coquitlam',
+  'Save-On-Foods Delta': 'Delta',
+  'Save-On-Foods Fleetwood Surrey': 'Surrey',
+  'Save-On-Foods Langley': 'Langley',
+  'Save-On-Foods Lonsdale': 'North Vancouver',
+  'Save-On-Foods Maple Ridge': 'Maple Ridge',
+  'Save-On-Foods New Westminster': 'New Westminster',
+  'Superstore Guildford Surrey': 'Surrey',
+  'Superstore Lougheed Burnaby': 'Burnaby',
+  'Superstore Richmond': 'Richmond',
+  'Walmart Langley': 'Langley',
+  'Walmart Surrey': 'Surrey',
+  'Walmart Surrey Downtown': 'Surrey',
+};
+
+/** Looks up a store's city; unknown stores fall back to 'Other' with a warning. */
 function deriveCity(name: string): string {
-  if (name.includes('Surrey')) return 'Surrey';
-  if (name.includes('Vancouver')) return 'Vancouver';
-  if (name.includes('Richmond')) return 'Richmond';
-  if (name.includes('Burnaby')) return 'Burnaby';
-  if (name.includes('Lonsdale')) return 'North Vancouver';
-  if (name.includes('Delta')) return 'Delta';
-  if (name.includes('Langley')) return 'Langley';
-  if (name.includes('New Westminster')) return 'New Westminster';
-  if (name.includes('Maple Ridge')) return 'Maple Ridge';
-  if (name.includes('Coquitlam')) return 'Coquitlam';
+  const city = CITY_BY_STORE[name.trim()];
+  if (city) return city;
+  console.warn(`No city mapped for store "${name}"; showing it as Other.`);
   return 'Other';
 }
 
@@ -90,6 +113,25 @@ function deriveChain(name: string): string {
   if (name.includes('Walmart')) return 'Walmart';
   if (name.includes('FreshCo') || name.includes('CHALO')) return 'FreshCo';
   return 'Other';
+}
+
+/**
+ * History-aware costing. The master CSV accumulates weekly snapshots, so a
+ * store can appear under several `collection_date` values. We cost only each
+ * store's most recent snapshot; older snapshots stay in the file for trend
+ * analysis but must not be summed into the current basket (that would
+ * double-count). collection_date is ISO YYYY-MM-DD, so string max == latest.
+ */
+export function latestDates(rows: RawRow[]): Map<string, string> {
+  const latestDateByStore = new Map<string, string>();
+  for (const row of rows) {
+    const name = row.store_name?.trim();
+    const date = row.collection_date?.trim();
+    if (!name || !date) continue;
+    const current = latestDateByStore.get(name);
+    if (!current || date > current) latestDateByStore.set(name, date);
+  }
+  return latestDateByStore;
 }
 
 interface StoreAccumulator {
@@ -113,20 +155,7 @@ export function buildStores(
   selectedBasket: string,
 ): { stores: Store[]; cheapestCost: number } {
   const groups = new Map<string, StoreAccumulator>();
-
-  // History-aware costing. The master CSV accumulates weekly snapshots, so a
-  // store can appear under several `collection_date` values. We cost only each
-  // store's most recent snapshot; older snapshots stay in the file for trend
-  // analysis but must not be summed into the current basket (that would
-  // double-count). collection_date is ISO YYYY-MM-DD, so string max == latest.
-  const latestDateByStore = new Map<string, string>();
-  for (const row of rows) {
-    const name = row.store_name?.trim();
-    const date = row.collection_date?.trim();
-    if (!name || !date) continue;
-    const current = latestDateByStore.get(name);
-    if (!current || date > current) latestDateByStore.set(name, date);
-  }
+  const latestDateByStore = latestDates(rows);
 
   // Resolve the (possibly slug-formatted) selection to the CSV's persona string.
   const persona =
@@ -156,7 +185,8 @@ export function buildStores(
     if (row.available?.toUpperCase() === 'TRUE') {
       const price = Number.parseFloat(row.price_cad);
       if (!Number.isNaN(price)) {
-        group.priceSum += price;
+        // Sum whole cents so equal baskets tie exactly (0% means truly cheapest).
+        group.priceSum += Math.round(price * 100);
         group.availableCount += 1;
       }
     }
@@ -165,14 +195,17 @@ export function buildStores(
   }
 
   // First pass: per-store basket cost (total spend on available small packs).
-  const partial = Array.from(groups.entries()).map(([name, group]) => ({
-    name,
-    city: deriveCity(name),
-    chain: deriveChain(name),
-    basketCost: group.priceSum,
-    availableCount: group.availableCount,
-    totalCount: group.totalCount,
-  }));
+  // Stores are listed A to Z so that ties always resolve to the same store.
+  const partial = Array.from(groups.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, group]) => ({
+      name,
+      city: deriveCity(name),
+      chain: deriveChain(name),
+      basketCost: group.priceSum / 100,
+      availableCount: group.availableCount,
+      totalCount: group.totalCount,
+    }));
 
   // The cheapest store anchors the comparison.
   const cheapestCost =
@@ -188,6 +221,20 @@ export function buildStores(
   }));
 
   return { stores, cheapestCost };
+}
+
+/**
+ * Formats a store's gap above the cheapest store: one decimal under 10%
+ * (e.g. "+0.4%"), whole numbers from 10% up. Only an exact 0 reads as the
+ * cheapest; callers decide the label for that case.
+ */
+export function formatPercentMore(pct: number): string {
+  if (pct <= 0) return '0%';
+  if (pct < 9.95) {
+    const oneDecimal = pct.toFixed(1);
+    return oneDecimal === '0.0' ? '+<0.1%' : `+${oneDecimal}%`;
+  }
+  return `+${Math.round(pct)}%`;
 }
 
 /** The store-to-store price gap for one costed basket, plus its annual scale. */
@@ -361,10 +408,12 @@ export function usePriceData(selectedBasket: string = 'All'): PriceData {
     const storeNames = new Set<string>();
     const snapshots = new Set<string>();
     const baskets = new Set<string>();
+    let priced = 0;
     for (const row of rows) {
       const name = row.store_name?.trim();
       const date = row.collection_date?.trim();
       const persona = row.persona?.trim();
+      if (Number(row.price_cad?.trim()) > 0) priced += 1;
       if (name) storeNames.add(name);
       if (persona) baskets.add(persona);
       if (name && date) snapshots.add(`${name} ${date}`);
@@ -372,7 +421,7 @@ export function usePriceData(selectedBasket: string = 'All'): PriceData {
     return {
       dateRangeLabel: formatDateRange(rows),
       storeCount: storeNames.size,
-      observationCount: rows.length,
+      observationCount: priced,
       snapshotCount: snapshots.size,
       basketCount: baskets.size,
     };

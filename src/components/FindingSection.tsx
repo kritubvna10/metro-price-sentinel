@@ -59,7 +59,7 @@ export default function FindingSection(): React.JSX.Element | null {
             style={{ fontFamily: "'DM Mono', monospace", color: '#6B7280' }}
           >
             {cheapest.name} vs {priciest.name} · most recent snapshot per store ·{' '}
-            {observationCount.toLocaleString()} prices collected
+            {observationCount.toLocaleString()} price observations
           </p>
         </motion.div>
       </div>

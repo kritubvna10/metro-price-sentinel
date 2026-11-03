@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { Store } from '../../hooks/usePriceData';
+import { formatPercentMore, type Store } from '../../hooks/usePriceData';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   SHEET,
@@ -62,21 +62,26 @@ function niceStep(rough: number): number {
 function buildModel(stores: Store[]): RulerModel | null {
   if (stores.length === 0) return null;
 
-  const costs = stores.map((s) => Math.round(s.basketCost));
+  const costs = stores.map((s) => s.basketCost);
   const min = Math.min(...costs);
   const max = Math.max(...costs);
   const span = max - min || 1;
 
   const marks: Mark[] = stores
     .map((s) => {
-      const cost = Math.round(s.basketCost);
+      const cost = s.basketCost;
       return {
         name: s.name,
         cost,
         percentMore: s.percentMore,
         t: (cost - min) / span,
+        // Only an exact 0% is the cheapest; ties at 0 are all cheapest.
         kind:
-          cost === min ? ('cheapest' as const) : cost === max ? ('priciest' as const) : ('mid' as const),
+          s.percentMore === 0
+            ? ('cheapest' as const)
+            : cost === max
+              ? ('priciest' as const)
+              : ('mid' as const),
       };
     })
     // Paint mid marks first so the coloured end markers sit on top of the cluster.
@@ -281,7 +286,7 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
               {marks[hover].percentMore > 0 && (
                 <span style={{ fontFamily: MONO, color: '#E8A99C' }}>
                   {' '}
-                  +{Math.round(marks[hover].percentMore)}%
+                  {formatPercentMore(marks[hover].percentMore)}
                 </span>
               )}
             </div>

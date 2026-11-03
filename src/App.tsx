@@ -30,6 +30,11 @@ const router = createBrowserRouter(
   [
     { path: '/', element: <Home /> },
     { path: '/dashboard', element: <Dashboard /> },
+    {
+      path: '/methodology',
+      // Loaded on demand so the static page doesn't grow the main bundle.
+      lazy: async () => ({ Component: (await import('./pages/Methodology')).default }),
+    },
   ],
   { basename: import.meta.env.BASE_URL },
 );
