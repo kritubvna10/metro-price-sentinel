@@ -7,7 +7,6 @@ import StorePremiumChart from './components/StorePremiumChart';
 import CityFinderSection from './components/CityFinderSection';
 import PersonaSection from './components/PersonaSection';
 import Footer from './components/Footer';
-import Dashboard from './pages/Dashboard';
 
 function Home(): React.JSX.Element {
   return (
@@ -29,7 +28,11 @@ function Home(): React.JSX.Element {
 const router = createBrowserRouter(
   [
     { path: '/', element: <Home /> },
-    { path: '/dashboard', element: <Dashboard /> },
+    {
+      path: '/dashboard',
+      // Loaded on demand so the home page doesn't download the dashboard code.
+      lazy: async () => ({ Component: (await import('./pages/Dashboard')).default }),
+    },
     {
       path: '/methodology',
       // Loaded on demand so the static page doesn't grow the main bundle.

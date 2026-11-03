@@ -126,7 +126,7 @@ function AnimatedValue({
   children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <span style={{ display: 'inline-flex', overflow: 'hidden' }}>
+    <span style={{ display: 'inline-flex', overflow: 'hidden', flexShrink: 0 }}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={animationKey}
@@ -164,7 +164,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
       {/* Card 1 — Selected basket cost */}
       <article style={CELL_STYLE}>
         <span style={LABEL_STYLE}>Selected basket cost</span>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '6px' }}>
           <AnimatedValue
             animationKey={cheapest}
             style={{
@@ -177,7 +177,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
           >
             {formatCost(cheapest)}
           </AnimatedValue>
-          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED }}>
+          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED, whiteSpace: 'nowrap' }}>
             per trip
           </span>
         </div>
@@ -229,7 +229,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
       {/* Card 4 — Estimated yearly impact */}
       <article style={CELL_STYLE}>
         <span style={LABEL_STYLE}>Estimated yearly impact</span>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '6px' }}>
           <AnimatedValue
             animationKey={formatDollars(yearlyImpact)}
             style={{
@@ -242,7 +242,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
           >
             {formatDollars(yearlyImpact)}
           </AnimatedValue>
-          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED }}>
+          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED, whiteSpace: 'nowrap' }}>
             per year ({TRIPS_PER_YEAR} trips)
           </span>
         </div>
