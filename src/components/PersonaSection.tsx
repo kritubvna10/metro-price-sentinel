@@ -22,10 +22,12 @@ interface PersonaCardData {
   id: string;
   label: string;
   color: string;
-  /** Cheapest store's basket cost for this community, in whole dollars. */
+  /** Cheapest store's basket cost for this community, in whole dollars (0 when nothing can be compared). */
   basketCost: number;
   /** Name of that cheapest store. */
   bestStore: string;
+  /** False when no item in the basket has a price at every store. */
+  comparable: boolean;
 }
 
 function slugify(value: string): string {
@@ -50,31 +52,39 @@ function PersonaCard({ persona, index }: { persona: PersonaCardData; index: numb
         >
           {persona.label}
         </h3>
-        <div>
-          <p
-            className="text-3xl font-bold tabular-nums"
-            style={{ fontFamily: "'DM Mono', monospace", color: '#111827' }}
-          >
-            ${persona.basketCost}
-            <span
-              className="text-sm font-normal ml-1"
-              style={{ fontFamily: "'Inter', sans-serif", color: '#6B7280' }}
-            >
-              /basket
-            </span>
+        {!persona.comparable ? (
+          <p className="text-sm" style={{ fontFamily: "'Inter', sans-serif", color: '#6B7280' }}>
+            Not enough shared items to compare.
           </p>
-        </div>
-        <div>
-          <p className="text-xs mb-1" style={{ color: '#6B7280', fontFamily: "'Inter', sans-serif" }}>
-            Best value store:
-          </p>
-          <p
-            className="text-sm font-semibold"
-            style={{ fontFamily: "'Inter', sans-serif", color: persona.color }}
-          >
-            {persona.bestStore}
-          </p>
-        </div>
+        ) : (
+          <>
+            <div>
+              <p
+                className="text-3xl font-bold tabular-nums"
+                style={{ fontFamily: "'DM Mono', monospace", color: '#111827' }}
+              >
+                ${persona.basketCost}
+                <span
+                  className="text-sm font-normal ml-1"
+                  style={{ fontFamily: "'Inter', sans-serif", color: '#6B7280' }}
+                >
+                  /basket
+                </span>
+              </p>
+            </div>
+            <div>
+              <p className="text-xs mb-1" style={{ color: '#6B7280', fontFamily: "'Inter', sans-serif" }}>
+                Best value store:
+              </p>
+              <p
+                className="text-sm font-semibold"
+                style={{ fontFamily: "'Inter', sans-serif", color: persona.color }}
+              >
+                {persona.bestStore}
+              </p>
+            </div>
+          </>
+        )}
       </div>
     </motion.article>
   );
@@ -94,10 +104,10 @@ export default function PersonaSection(): React.JSX.Element {
           label: meta.name,
           color: meta.color,
           basketCost: cheapest ? Math.round(cheapest.basketCost) : 0,
-          bestStore: cheapest ? cheapest.name : '—',
+          bestStore: cheapest ? cheapest.name : '',
+          comparable: cheapest !== null,
         };
-      })
-      .filter((persona) => persona.basketCost > 0);
+      });
   }, [rows]);
 
   return (

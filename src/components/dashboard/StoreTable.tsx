@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { formatPercentMore, type Store } from '../../hooks/usePriceData';
+import {
+  formatPercentMore,
+  type BasketCoverage,
+  type Store,
+} from '../../hooks/usePriceData';
 import {
   PAPER,
   SHEET,
@@ -21,6 +25,8 @@ import {
 export interface StoreTableProps {
   /** Stores to list, as aggregated from the master price CSV. */
   stores: Store[];
+  /** Which items each selected community compares, and which it leaves out. */
+  coverage: BasketCoverage[];
 }
 
 type SortKey = 'best' | 'expensive' | 'alpha';
@@ -49,7 +55,6 @@ const COLUMNS: ColumnDef[] = [
   { label: 'Chain', align: 'left', hideOnMobile: true },
   { label: 'Basket cost', align: 'right', hideOnMobile: false },
   { label: 'Store premium', align: 'right', hideOnMobile: false },
-  { label: 'Items matched', align: 'right', hideOnMobile: true },
 ];
 
 /** Tailwind utility that collapses a cell on mobile and restores it at `md`. */
@@ -280,18 +285,66 @@ function StoreRow({ store }: { store: Store }): React.JSX.Element {
       <td className={HIDE_ON_MOBILE} style={TD_TEXT_STYLE}>
         {store.chain}
       </td>
-      <td style={TD_NUM_STYLE}>${Math.round(store.basketCost)}</td>
+      <td style={TD_NUM_STYLE}>${store.basketCost.toFixed(2)}</td>
       <td style={{ ...TD_TEXT_STYLE, textAlign: 'right' }}>
         <PremiumChip percentMore={store.percentMore} />
-      </td>
-      <td className={HIDE_ON_MOBILE} style={TD_NUM_STYLE}>
-        {store.availableCount} / {store.totalCount}
       </td>
     </tr>
   );
 }
 
-export default function StoreTable({ stores }: StoreTableProps): React.JSX.Element {
+const NOTE_STYLE: React.CSSProperties = {
+  fontFamily: SANS,
+  fontSize: '13px',
+  color: INK_MUTED,
+  lineHeight: 1.6,
+};
+
+/** One community's line: "7 of 10 items compared. Left out because ...". */
+function coverageText(c: BasketCoverage): string {
+  if (c.compared === 0) return 'Not enough shared items to compare.';
+  const count = `${c.compared} of ${c.total} items compared.`;
+  return c.leftOut.length === 0
+    ? count
+    : `${count} Left out because not every store has a price: ${c.leftOut.join(', ')}.`;
+}
+
+/**
+ * Explains which items the totals above are built on. Every store is summed
+ * over the same items, so the note lists what had to be left out.
+ */
+function CoverageNote({ coverage }: { coverage: BasketCoverage[] }): React.JSX.Element | null {
+  if (coverage.length === 0) return null;
+
+  if (coverage.length === 1) {
+    return <p style={NOTE_STYLE}>{coverageText(coverage[0])}</p>;
+  }
+
+  const compared = coverage.reduce((sum, c) => sum + c.compared, 0);
+  const total = coverage.reduce((sum, c) => sum + c.total, 0);
+  const withGaps = coverage.filter((c) => c.leftOut.length > 0);
+
+  return (
+    <div style={NOTE_STYLE}>
+      <p>
+        {compared} of {total} items compared.
+        {withGaps.length > 0 && ' Left out because not every store has a price:'}
+      </p>
+      {withGaps.length > 0 && (
+        <ul style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          {withGaps.map((c) => (
+            <li key={c.persona}>
+              <span style={{ fontWeight: 600, color: INK }}>{c.persona}:</span>{' '}
+              {c.compared === 0 ? 'Not enough shared items to compare.' : c.leftOut.join(', ')}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default function StoreTable({ stores, coverage }: StoreTableProps): React.JSX.Element {
   const [sortKey, setSortKey] = useState<SortKey>('best');
 
   // The store filter is local to this section: it only narrows the table rows
@@ -411,6 +464,10 @@ export default function StoreTable({ stores }: StoreTableProps): React.JSX.Eleme
           </tbody>
         </table>
       </div>
+
+      <footer style={{ padding: '16px 24px 20px', borderTop: `1px solid ${RULE}` }}>
+        <CoverageNote coverage={coverage} />
+      </footer>
     </section>
   );
 }

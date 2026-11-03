@@ -152,7 +152,9 @@ export default function Dashboard(): React.JSX.Element {
   // so it is resolved from the URL up front and fed into usePriceData. Its
   // option list (BASKET_OPTIONS) is static, so it needs no loaded data.
   const basket = labelFromSlug(searchParams.get('basket'), BASKET_OPTIONS);
-  const { stores: allStores, loading, error } = usePriceData(basket);
+  const { stores: allStores, coverage, loading, error } = usePriceData(basket);
+  // With no item priced at every store there is nothing fair to compare.
+  const noSharedItems = coverage.length > 0 && coverage.every((c) => c.compared === 0);
 
   // Filter dropdown options are derived from whatever the CSV actually contains.
   const cityOptions = useMemo(
@@ -310,6 +312,10 @@ export default function Dashboard(): React.JSX.Element {
               {error}
             </p>
           </StatusCard>
+        ) : noSharedItems ? (
+          <StatusCard>
+            <p style={STATUS_TEXT_STYLE}>Not enough shared items to compare.</p>
+          </StatusCard>
         ) : isEmpty ? (
           <StatusCard>
             <p style={STATUS_TEXT_STYLE}>
@@ -334,7 +340,7 @@ export default function Dashboard(): React.JSX.Element {
             </div>
 
             <div className="mt-6 pb-16">
-              <StoreTable stores={viewStores} />
+              <StoreTable stores={viewStores} coverage={coverage} />
             </div>
           </>
         )}

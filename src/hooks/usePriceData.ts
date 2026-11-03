@@ -9,18 +9,30 @@ export interface Store {
   city: string;
   /** Retail chain derived from the store name (see `deriveChain`). */
   chain: string;
-  /** Sum of `price_cad` across the store's available small-pack rows — the total a household actually pays for the basket. */
+  /** Sum of `price_cad` over the basket's compared items (those priced at every store). */
   basketCost: number;
-  /** Number of rows where `available` is TRUE. */
-  availableCount: number;
-  /** Total rows recorded for the store. */
-  totalCount: number;
+  /** Number of items summed into `basketCost` (the same for every store). */
+  itemCount: number;
   /** Percentage by which `basketCost` exceeds the cheapest store's cost (0% for the cheapest). */
   percentMore: number;
 }
 
+/** How much of one community basket can be compared across every store. */
+export interface BasketCoverage {
+  /** Persona display string, e.g. "South Asian". */
+  persona: string;
+  /** Items priced at every store, and so summed into each store's total. */
+  compared: number;
+  /** All items in the basket's latest small-pack snapshots. */
+  total: number;
+  /** Product names left out because at least one store has no price for them. */
+  leftOut: string[];
+}
+
 export interface PriceData {
   stores: Store[];
+  /** Per-community coverage for the selected basket (all seven for 'All'). */
+  coverage: BasketCoverage[];
   loading: boolean;
   error: string | null;
   /** Lowest `basketCost` across all stores — the comparison reference point. */
@@ -134,27 +146,27 @@ export function latestDates(rows: RawRow[]): Map<string, string> {
   return latestDateByStore;
 }
 
-interface StoreAccumulator {
-  priceSum: number;
-  availableCount: number;
-  totalCount: number;
+/** True when a row is a real, positive shelf price. */
+function hasPrice(row: RawRow): boolean {
+  return row.available?.trim().toUpperCase() === 'TRUE' && Number(row.price_cad?.trim()) > 0;
 }
 
 /**
- * Folds the raw rows into per-store basket costs and derived fields.
+ * Folds the raw rows into per-store basket costs on a shared item list.
  *
- * Rows are first narrowed to `size_type === 'small'` (small-pack prices reflect
- * what a household actually pays, not bulk) and, when `selectedBasket` is not
- * 'All', to rows whose `persona` matches the chosen basket. Each store's
- * `basketCost` is the sum of `price_cad` over its available rows in that set;
- * `cheapestCost` is the lowest such total, and each store's `percentMore` is its
- * cost expressed as a percentage above that cheapest store.
+ * Rows are narrowed to each store's latest snapshot and to `size_type ===
+ * 'small'` (small-pack prices reflect what a household actually pays, not
+ * bulk). An item is persona + product. Only items with a price at EVERY store
+ * are kept, so no store looks cheaper just because it is missing items. A
+ * community basket is its kept items; 'All' is the seven community baskets
+ * added together (a product in several baskets counts once in each). Each
+ * store's `basketCost` sums its prices for those items, `cheapestCost` is the
+ * lowest total, and `percentMore` is each store's gap above it.
  */
 export function buildStores(
   rows: RawRow[],
   selectedBasket: string,
-): { stores: Store[]; cheapestCost: number } {
-  const groups = new Map<string, StoreAccumulator>();
+): { stores: Store[]; cheapestCost: number; coverage: BasketCoverage[] } {
   const latestDateByStore = latestDates(rows);
 
   // Resolve the (possibly slug-formatted) selection to the CSV's persona string.
@@ -163,48 +175,70 @@ export function buildStores(
       ? 'All'
       : PERSONA_BY_SLUG[selectedBasket.toLowerCase()] ?? selectedBasket;
 
+  // Items per persona, and each store's price (in whole cents) per item key.
+  const productsByPersona = new Map<string, Set<string>>();
+  const centsByStore = new Map<string, Map<string, number>>();
+  for (const name of latestDateByStore.keys()) centsByStore.set(name, new Map());
+
   for (const row of rows) {
     if (row.size_type?.trim().toLowerCase() !== 'small') continue;
-    if (persona !== 'All' && row.persona?.trim() !== persona) {
-      continue;
-    }
-
     const name = row.store_name?.trim();
-    if (!name) continue;
+    const rowPersona = row.persona?.trim();
+    const product = row.product_name?.trim();
+    if (!name || !rowPersona || !product) continue;
 
     // Skip rows that aren't part of this store's latest snapshot.
     if (row.collection_date?.trim() !== latestDateByStore.get(name)) continue;
 
-    const group = groups.get(name) ?? {
-      priceSum: 0,
-      availableCount: 0,
-      totalCount: 0,
-    };
-    group.totalCount += 1;
+    const products = productsByPersona.get(rowPersona) ?? new Set<string>();
+    products.add(product);
+    productsByPersona.set(rowPersona, products);
 
-    if (row.available?.toUpperCase() === 'TRUE') {
-      const price = Number.parseFloat(row.price_cad);
-      if (!Number.isNaN(price)) {
-        // Sum whole cents so equal baskets tie exactly (0% means truly cheapest).
-        group.priceSum += Math.round(price * 100);
-        group.availableCount += 1;
-      }
-    }
-
-    groups.set(name, group);
+    if (!hasPrice(row)) continue;
+    const key = `${rowPersona}|${product}`;
+    const prices = centsByStore.get(name);
+    // Sum whole cents so equal baskets tie exactly (0% means truly cheapest).
+    const cents = Math.round(Number(row.price_cad) * 100);
+    if (prices) prices.set(key, (prices.get(key) ?? 0) + cents);
   }
 
-  // First pass: per-store basket cost (total spend on available small packs).
+  const storePrices = Array.from(centsByStore.values());
+  const pricedEverywhere = (key: string): boolean =>
+    storePrices.length > 0 && storePrices.every((prices) => prices.has(key));
+
+  // Kept items and coverage for each community in the selection.
+  const personas = Array.from(productsByPersona.keys())
+    .filter((p) => persona === 'All' || p === persona)
+    .sort((a, b) => a.localeCompare(b));
+  const keptKeys: string[] = [];
+  const coverage: BasketCoverage[] = personas.map((p) => {
+    const products = Array.from(productsByPersona.get(p) ?? []).sort((a, b) =>
+      a.localeCompare(b),
+    );
+    const leftOut: string[] = [];
+    for (const product of products) {
+      const key = `${p}|${product}`;
+      if (pricedEverywhere(key)) keptKeys.push(key);
+      else leftOut.push(product);
+    }
+    return {
+      persona: p,
+      compared: products.length - leftOut.length,
+      total: products.length,
+      leftOut,
+    };
+  });
+
+  // First pass: per-store basket cost over the kept items.
   // Stores are listed A to Z so that ties always resolve to the same store.
-  const partial = Array.from(groups.entries())
+  const partial = Array.from(centsByStore.entries())
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, group]) => ({
+    .map(([name, prices]) => ({
       name,
       city: deriveCity(name),
       chain: deriveChain(name),
-      basketCost: group.priceSum / 100,
-      availableCount: group.availableCount,
-      totalCount: group.totalCount,
+      basketCost: keptKeys.reduce((sum, key) => sum + (prices.get(key) ?? 0), 0) / 100,
+      itemCount: keptKeys.length,
     }));
 
   // The cheapest store anchors the comparison.
@@ -220,7 +254,7 @@ export function buildStores(
       cheapestCost > 0 ? ((store.basketCost - cheapestCost) / cheapestCost) * 100 : 0,
   }));
 
-  return { stores, cheapestCost };
+  return { stores, cheapestCost, coverage };
 }
 
 /**
@@ -393,13 +427,13 @@ export function useMasterRows(): MasterRows {
  * (collection window, store/observation/snapshot counts).
  *
  * `selectedBasket` selects which persona's basket to cost. When it is 'All',
- * every persona's rows are included; otherwise only rows whose `persona`
- * matches are aggregated. The file-level descriptors are basket-independent.
+ * every community's kept items are included; otherwise only that community's
+ * (see `buildStores`). The file-level descriptors are basket-independent.
  */
 export function usePriceData(selectedBasket: string = 'All'): PriceData {
   const { rows, loading, error } = useMasterRows();
 
-  const { stores, cheapestCost } = useMemo(
+  const { stores, cheapestCost, coverage } = useMemo(
     () => buildStores(rows, selectedBasket),
     [rows, selectedBasket],
   );
@@ -427,5 +461,5 @@ export function usePriceData(selectedBasket: string = 'All'): PriceData {
     };
   }, [rows]);
 
-  return { stores, loading, error, cheapestCost, ...meta };
+  return { stores, coverage, loading, error, cheapestCost, ...meta };
 }

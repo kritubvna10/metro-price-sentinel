@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { formatPercentMore, type Store } from '../../hooks/usePriceData';
+import { formatPercentMore, TRIPS_PER_YEAR, type Store } from '../../hooks/usePriceData';
 import {
   SHEET,
   INK,
@@ -29,7 +29,7 @@ interface KpiValues {
   bestValueStore: string;
   /** Largest percentage any store sits above the cheapest one. */
   maxPercentMore: number;
-  /** Yearly gap between the most and least expensive baskets in view. */
+  /** Per trip gap between the most and least expensive baskets, times the trips in a year. */
   yearlyImpact: number;
 }
 
@@ -51,7 +51,7 @@ function computeKpis(stores: Store[], cheapestCost: number): KpiValues {
     cheapestCost,
     bestValueStore: bestValue.name,
     maxPercentMore,
-    yearlyImpact: Math.round((highestBasketCost - cheapestCost) * 52),
+    yearlyImpact: Math.round((highestBasketCost - cheapestCost) * TRIPS_PER_YEAR),
   };
 }
 
@@ -172,7 +172,7 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
             {formatCost(cheapest)}
           </AnimatedValue>
           <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED }}>
-            /week
+            per trip
           </span>
         </div>
         <p style={DESCRIPTION_STYLE}>
@@ -237,11 +237,12 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
             {formatDollars(yearlyImpact)}
           </AnimatedValue>
           <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED }}>
-            /year
+            per year ({TRIPS_PER_YEAR} trips)
           </span>
         </div>
         <p style={DESCRIPTION_STYLE}>
-          Yearly gap between the most and least expensive baskets in view.
+          Per trip gap between the most and least expensive baskets in view, times{' '}
+          {TRIPS_PER_YEAR} trips (one every two weeks).
         </p>
       </article>
       </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { formatPercentMore, type Store } from '../../hooks/usePriceData';
+import { formatPercentMore, TRIPS_PER_YEAR, type Store } from '../../hooks/usePriceData';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   SHEET,
@@ -58,7 +58,7 @@ function niceStep(rough: number): number {
   return nice * pow;
 }
 
-/** Builds the ruler: every store as a mark placed by its weekly basket cost. */
+/** Builds the ruler: every store as a mark placed by its basket cost per trip. */
 function buildModel(stores: Store[]): RulerModel | null {
   if (stores.length === 0) return null;
 
@@ -140,7 +140,7 @@ function EndLabel({
         {name}
       </span>
       <span style={{ fontFamily: MONO, fontSize: '13px', fontWeight: 500, color }}>
-        {money(cost)}/wk
+        {money(cost)} per trip
       </span>
     </span>
   );
@@ -163,12 +163,12 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
 
   const { marks, min, max, ticks, cheapest, priciest } = model;
   const gap = max - min;
-  const yearly = gap * 52;
+  const yearly = gap * TRIPS_PER_YEAR;
 
   const summary =
-    `${marks.length} stores placed by the weekly cost of the same basket. ` +
-    `The cheapest is ${cheapest.name} at ${money(min)}; the priciest is ${priciest.name} at ${money(max)}, ` +
-    `about ${money(gap)} a week (${money(yearly)} a year) more.`;
+    `${marks.length} stores placed by the cost of the same basket per trip. ` +
+    `The cheapest is ${cheapest.name} at ${money(min)}. The priciest is ${priciest.name} at ${money(max)}, ` +
+    `about ${money(gap)} more per trip (${money(yearly)} per year over ${TRIPS_PER_YEAR} trips).`;
 
   return (
     <section style={CARD_STYLE}>
@@ -282,7 +282,7 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
                 pointerEvents: 'none',
               }}
             >
-              {marks[hover].name} · <span style={{ fontFamily: MONO }}>{money(marks[hover].cost)}/wk</span>
+              {marks[hover].name} · <span style={{ fontFamily: MONO }}>{money(marks[hover].cost)} per trip</span>
               {marks[hover].percentMore > 0 && (
                 <span style={{ fontFamily: MONO, color: '#E8A99C' }}>
                   {' '}
@@ -350,11 +350,11 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
         <p style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED, lineHeight: 1.6 }}>
           The priciest basket costs{' '}
           <span style={{ fontFamily: MONO, fontWeight: 600, color: PRICIER }}>
-            {money(gap)}/week
+            {money(gap)} per trip
           </span>{' '}
-          more than the cheapest — about{' '}
-          <span style={{ fontFamily: MONO, fontWeight: 600, color: INK }}>{money(yearly)}</span> a
-          year on the same groceries.
+          more than the cheapest. That is about{' '}
+          <span style={{ fontFamily: MONO, fontWeight: 600, color: INK }}>{money(yearly)}</span> per
+          year ({TRIPS_PER_YEAR} trips) on the same groceries.
         </p>
       </footer>
     </section>

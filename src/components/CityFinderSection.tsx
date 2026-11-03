@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePriceData, type Store } from '../hooks/usePriceData';
+import { usePriceData, formatPercentMore, type Store } from '../hooks/usePriceData';
 
 /** Best-value store for a city, derived live from the master price CSV. */
 interface CityBest {
   name: string;
   bestStore: string;
-  /** Best store's percentage above the cheapest store overall, rounded for display. */
+  /** Best store's percentage above the cheapest store overall (exactly 0 for the cheapest). */
   percentMore: number;
   /** Number of stores tracked in the city. */
   storeCount: number;
@@ -28,7 +28,7 @@ function buildCityBest(stores: Store[]): CityBest[] {
     result.push({
       name: city,
       bestStore: best.name,
-      percentMore: Math.round(best.percentMore),
+      percentMore: best.percentMore,
       storeCount: list.length,
     });
   }
@@ -38,8 +38,13 @@ function buildCityBest(stores: Store[]): CityBest[] {
 
 /** Generates a short, data-driven insight line for the selected city. */
 function insightFor(city: CityBest): string {
-  const stores = `${city.storeCount} ${city.storeCount === 1 ? 'store' : 'stores'}`;
-  if (city.percentMore <= 0) {
+  if (city.storeCount === 1) {
+    return city.percentMore === 0
+      ? 'Only 1 store tracked here. It has the cheapest basket overall.'
+      : 'Only 1 store tracked here.';
+  }
+  const stores = `${city.storeCount} stores`;
+  if (city.percentMore === 0) {
     return `Home to the cheapest basket overall. Best value among ${stores} tracked here.`;
   }
   return `Most affordable of ${stores} tracked here, though still above the cheapest store overall.`;
@@ -137,13 +142,13 @@ export default function CityFinderSection(): React.JSX.Element {
                         className="inline-flex items-center px-4 py-2 rounded-none text-sm font-bold shrink-0 self-start"
                         style={{
                           fontFamily: "'DM Mono', monospace",
-                          backgroundColor: selected.percentMore <= 0 ? '#DCFCE7' : '#FEE2E2',
-                          color: selected.percentMore <= 0 ? '#16A34A' : '#DC2626',
+                          backgroundColor: selected.percentMore === 0 ? '#DCFCE7' : '#FEE2E2',
+                          color: selected.percentMore === 0 ? '#16A34A' : '#DC2626',
                         }}
                       >
-                        {selected.percentMore <= 0
+                        {selected.percentMore === 0
                           ? 'cheapest overall'
-                          : `+${selected.percentMore}% vs cheapest`}
+                          : `${formatPercentMore(selected.percentMore)} vs cheapest`}
                       </span>
                     </div>
                   </motion.div>

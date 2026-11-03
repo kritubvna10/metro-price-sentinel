@@ -122,6 +122,13 @@ export default function Methodology(): React.JSX.Element {
             <li>The cheapest store in a basket is the 0% reference.</li>
             <li>Gap % = (store total ÷ cheapest total − 1) × 100.</li>
             <li>
+              Only items priced at every one of the{' '}
+              {loading ? 'tracked' : <span style={FIGURE_STYLE}>{storeCount}</span>} stores are
+              compared, so no store looks
+              cheaper just because it is missing items. The dashboard lists the items left out for
+              each community.
+            </li>
+            <li>
               &ldquo;All&rdquo; adds the {communities.length} community baskets together, so a
               product that sits in several baskets is counted once in each.
             </li>
