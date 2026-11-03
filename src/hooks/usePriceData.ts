@@ -279,6 +279,22 @@ export interface StoreChoicePremium {
   perTrip: number;
   /** `perTrip` scaled across a year of bi-weekly trips. */
   annual: number;
+  /** Other stores with exactly the cheapest total. */
+  cheapestTies: number;
+  /** Other stores with exactly the priciest total. */
+  priciestTies: number;
+}
+
+/** Number of stores other than `store` with exactly the same basket total. */
+export function tiesWith(stores: Store[], store: Store): number {
+  return stores.filter((s) => s.name !== store.name && s.basketCost === store.basketCost)
+    .length;
+}
+
+/** "Walmart Langley" or, when others share the total, "Walmart Langley (tied with 1 other)". */
+export function withTies(name: string, others: number): string {
+  if (others <= 0) return name;
+  return `${name} (tied with ${others} ${others === 1 ? 'other' : 'others'})`;
 }
 
 /**
@@ -290,7 +306,14 @@ export interface StoreChoicePremium {
 export function storeChoicePremium(stores: Store[]): StoreChoicePremium {
   const priced = stores.filter((store) => store.basketCost > 0);
   if (priced.length === 0) {
-    return { cheapest: null, priciest: null, perTrip: 0, annual: 0 };
+    return {
+      cheapest: null,
+      priciest: null,
+      perTrip: 0,
+      annual: 0,
+      cheapestTies: 0,
+      priciestTies: 0,
+    };
   }
 
   let cheapest = priced[0];
@@ -302,7 +325,14 @@ export function storeChoicePremium(stores: Store[]): StoreChoicePremium {
 
   const perTrip =
     cheapest.name === priciest.name ? 0 : priciest.basketCost - cheapest.basketCost;
-  return { cheapest, priciest, perTrip, annual: perTrip * TRIPS_PER_YEAR };
+  return {
+    cheapest,
+    priciest,
+    perTrip,
+    annual: perTrip * TRIPS_PER_YEAR,
+    cheapestTies: tiesWith(priced, cheapest),
+    priciestTies: tiesWith(priced, priciest),
+  };
 }
 
 const MONTHS = [

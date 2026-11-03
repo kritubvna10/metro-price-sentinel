@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { usePriceData, storeChoicePremium } from '../hooks/usePriceData';
+import { usePriceData, storeChoicePremium, TRIPS_PER_YEAR } from '../hooks/usePriceData';
 import { PAPER, SHEET, INK, INK_MUTED, RULE, SERIF, SANS, MONO } from '../theme/tokens';
 
 /** Tracks the OS "reduce motion" setting so we can skip the count-up + entrances. */
@@ -47,7 +47,7 @@ function useCountUp(target: number, duration: number, start: boolean): number {
 }
 
 export default function HeroSection(): React.JSX.Element {
-  const { stores } = usePriceData('All');
+  const { stores, storeCount } = usePriceData('All');
   const { annual } = storeChoicePremium(stores);
   const reduced = usePrefersReducedMotion();
   const animated = useCountUp(annual, 1.5, !reduced);
@@ -104,8 +104,9 @@ export default function HeroSection(): React.JSX.Element {
               className="text-lg"
               style={{ fontFamily: SANS, color: INK_MUTED, maxWidth: '460px', lineHeight: 1.6 }}
             >
-              The same basket of food, priced at 22 stores across the region — and the
-              gap between the cheapest and the rest.
+              The same basket of food, priced at{' '}
+              {storeCount > 0 ? `${storeCount} stores` : 'stores'} across the region, and
+              the gap between the cheapest and the rest.
             </motion.p>
 
             <motion.div {...rise(0.36)} className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -178,8 +179,8 @@ export default function HeroSection(): React.JSX.Element {
                 marginTop: '8px',
               }}
             >
-              a year, paid by a household that shops at an average store instead of the
-              cheapest — on the very same basket.
+              a year ({TRIPS_PER_YEAR} trips), paid by a household that shops at the
+              priciest store instead of the cheapest, for the very same basket.
             </p>
           </motion.figure>
         </div>

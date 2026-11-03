@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { usePriceData, storeChoicePremium } from '../hooks/usePriceData';
+import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -72,8 +72,14 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-120px' });
   const { stores, loading } = usePriceData('All');
-  const { cheapest, priciest, perTrip: gap, annual: annualGap } =
-    storeChoicePremium(stores);
+  const {
+    cheapest,
+    priciest,
+    perTrip: gap,
+    annual: annualGap,
+    cheapestTies,
+    priciestTies,
+  } = storeChoicePremium(stores);
   const penalty = useCountUp(gap, 1.2, inView);
 
   // Nothing to honestly show until the CSV yields at least two priced stores.
@@ -105,9 +111,9 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
             style={{ fontFamily: INTER, color: '#6B7280' }}
           >
             The same basket costs different amounts depending on where you shop.
-            A household buying at {priciest.name} pays{' '}
+            A household buying at {withTies(priciest.name, priciestTies)} pays{' '}
             <strong style={{ color: '#111827' }}>${gap.toFixed(2)}</strong> more
-            per trip than one buying at {cheapest.name} &mdash; for identical
+            per trip than one buying at {withTies(cheapest.name, cheapestTies)} &mdash; for identical
             groceries. Where you shop is a hidden tax.
           </p>
           <p
@@ -130,7 +136,7 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
         >
           <div className="flex flex-col gap-5">
             <BasketBar
-              label={`${cheapest.name} (${cheapest.city})`}
+              label={`${withTies(cheapest.name, cheapestTies)} (${cheapest.city})`}
               cost={cheapest.basketCost}
               axisMax={priciest.basketCost}
               color="#16A34A"
@@ -138,7 +144,7 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
               delay={0.15}
             />
             <BasketBar
-              label={`${priciest.name} (${priciest.city})`}
+              label={`${withTies(priciest.name, priciestTies)} (${priciest.city})`}
               cost={priciest.basketCost}
               axisMax={priciest.basketCost}
               color="#DC2626"

@@ -1,6 +1,12 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { formatPercentMore, TRIPS_PER_YEAR, type Store } from '../../hooks/usePriceData';
+import {
+  formatPercentMore,
+  tiesWith,
+  withTies,
+  TRIPS_PER_YEAR,
+  type Store,
+} from '../../hooks/usePriceData';
 import {
   SHEET,
   INK,
@@ -49,7 +55,7 @@ function computeKpis(stores: Store[], cheapestCost: number): KpiValues {
 
   return {
     cheapestCost,
-    bestValueStore: bestValue.name,
+    bestValueStore: withTies(bestValue.name, tiesWith(stores, bestValue)),
     maxPercentMore,
     yearlyImpact: Math.round((highestBasketCost - cheapestCost) * TRIPS_PER_YEAR),
   };

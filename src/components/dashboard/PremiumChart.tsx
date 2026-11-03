@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { formatPercentMore, TRIPS_PER_YEAR, type Store } from '../../hooks/usePriceData';
+import { formatPercentMore, withTies, TRIPS_PER_YEAR, type Store } from '../../hooks/usePriceData';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   SHEET,
@@ -44,6 +44,9 @@ interface RulerModel {
   ticks: number[];
   cheapest: Mark;
   priciest: Mark;
+  /** Other stores sharing the cheapest / priciest total exactly. */
+  cheapestTies: number;
+  priciestTies: number;
 }
 
 function money(n: number): string {
@@ -100,7 +103,10 @@ function buildModel(stores: Store[]): RulerModel | null {
   const cheapest = marks.find((m) => m.kind === 'cheapest') ?? marks[0];
   const priciest = marks.find((m) => m.kind === 'priciest') ?? marks[marks.length - 1];
 
-  return { marks, min, max, ticks, cheapest, priciest };
+  const cheapestTies = marks.filter((m) => m.kind === 'cheapest').length - 1;
+  const priciestTies = marks.filter((m) => m.kind === 'priciest').length - 1;
+
+  return { marks, min, max, ticks, cheapest, priciest, cheapestTies, priciestTies };
 }
 
 /** Left offset for a normalized position, inset so edge marks aren't clipped. */
@@ -161,13 +167,15 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
     );
   }
 
-  const { marks, min, max, ticks, cheapest, priciest } = model;
+  const { marks, min, max, ticks, cheapest, priciest, cheapestTies, priciestTies } = model;
+  const cheapestName = withTies(cheapest.name, cheapestTies);
+  const priciestName = withTies(priciest.name, priciestTies);
   const gap = max - min;
   const yearly = gap * TRIPS_PER_YEAR;
 
   const summary =
     `${marks.length} stores placed by the cost of the same basket per trip. ` +
-    `The cheapest is ${cheapest.name} at ${money(min)}. The priciest is ${priciest.name} at ${money(max)}, ` +
+    `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
     `about ${money(gap)} more per trip (${money(yearly)} per year over ${TRIPS_PER_YEAR} trips).`;
 
   return (
@@ -203,8 +211,8 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
 
       {/* End-of-ruler callouts: cheapest (left) and priciest (right). */}
       <div className="flex items-start justify-between" style={{ marginBottom: '10px' }}>
-        <EndLabel place="Cheapest" name={cheapest.name} cost={min} color={CHEAPER} align="left" />
-        <EndLabel place="Priciest" name={priciest.name} cost={max} color={PRICIER} align="right" />
+        <EndLabel place="Cheapest" name={cheapestName} cost={min} color={CHEAPER} align="left" />
+        <EndLabel place="Priciest" name={priciestName} cost={max} color={PRICIER} align="right" />
       </div>
 
       {/* The ruler itself. role=img + summary; the table below is the data table. */}

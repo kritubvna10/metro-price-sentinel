@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { usePriceData, storeChoicePremium } from '../hooks/usePriceData';
+import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
 
 // Store names often already embed their city (e.g. "Save-On-Foods Maple
 // Ridge"), so only append " in {city}" when it isn't already there — avoids
@@ -12,7 +12,8 @@ function storeLabel(name: string, city: string): string {
 
 export default function FindingSection(): React.JSX.Element | null {
   const { stores, loading, observationCount } = usePriceData('All');
-  const { cheapest, priciest, perTrip } = storeChoicePremium(stores);
+  const { cheapest, priciest, perTrip, cheapestTies, priciestTies } =
+    storeChoicePremium(stores);
 
   // The finding is the real store-to-store gap; show nothing until the CSV
   // yields two distinct priced stores to compare.
@@ -44,13 +45,14 @@ export default function FindingSection(): React.JSX.Element | null {
               className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug"
               style={{ fontFamily: "'Inter', sans-serif", color: '#111827' }}
             >
-              A household shopping at {storeLabel(priciest.name, priciest.city)}{' '}
+              A household shopping at{' '}
+              {withTies(storeLabel(priciest.name, priciest.city), priciestTies)}{' '}
               pays{' '}
               <span style={{ color: '#F97316' }}>
                 {percentMore}% more (${perTrip.toFixed(2)} per trip)
               </span>{' '}
               for the same basket than one shopping at{' '}
-              {storeLabel(cheapest.name, cheapest.city)}.
+              {withTies(storeLabel(cheapest.name, cheapest.city), cheapestTies)}.
             </p>
           </blockquote>
 
@@ -58,7 +60,8 @@ export default function FindingSection(): React.JSX.Element | null {
             className="mt-8 text-sm"
             style={{ fontFamily: "'DM Mono', monospace", color: '#6B7280' }}
           >
-            {cheapest.name} vs {priciest.name} · most recent snapshot per store ·{' '}
+            {withTies(cheapest.name, cheapestTies)} vs {withTies(priciest.name, priciestTies)} · most
+            recent snapshot per store ·{' '}
             {observationCount.toLocaleString()} price observations
           </p>
         </motion.div>

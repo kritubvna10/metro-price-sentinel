@@ -77,8 +77,8 @@ export default function ContextPanel(): React.JSX.Element {
         </p>
 
         <p style={PARAGRAPH_STYLE}>
-          Large values can happen when local shelf prices, package sizes, or
-          product availability differ from the cheapest store's available items.
+          Every store is compared on the same items. Only items priced at every
+          store are counted.
         </p>
 
         <p style={HIGHLIGHT_STYLE}>

@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePriceData, formatPercentMore, type Store } from '../hooks/usePriceData';
+import {
+  usePriceData,
+  formatPercentMore,
+  tiesWith,
+  withTies,
+  type Store,
+} from '../hooks/usePriceData';
 
 /** Best-value store for a city, derived live from the master price CSV. */
 interface CityBest {
@@ -27,7 +33,7 @@ function buildCityBest(stores: Store[]): CityBest[] {
     const best = list.reduce((b, s) => (s.percentMore < b.percentMore ? s : b));
     result.push({
       name: city,
-      bestStore: best.name,
+      bestStore: withTies(best.name, tiesWith(list, best)),
       percentMore: best.percentMore,
       storeCount: list.length,
     });

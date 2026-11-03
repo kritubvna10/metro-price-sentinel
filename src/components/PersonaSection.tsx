@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { useMasterRows, buildStores, storeChoicePremium } from '../hooks/usePriceData';
+import { useMasterRows, buildStores, storeChoicePremium, withTies } from '../hooks/usePriceData';
 
 /**
  * Presentation config for each community basket. Labels match the CSV's
@@ -98,13 +98,13 @@ export default function PersonaSection(): React.JSX.Element {
     return PERSONA_META.filter((meta) => present.has(meta.name))
       .map((meta) => {
         const { stores } = buildStores(rows, meta.name);
-        const { cheapest } = storeChoicePremium(stores);
+        const { cheapest, cheapestTies } = storeChoicePremium(stores);
         return {
           id: slugify(meta.name),
           label: meta.name,
           color: meta.color,
           basketCost: cheapest ? Math.round(cheapest.basketCost) : 0,
-          bestStore: cheapest ? cheapest.name : '',
+          bestStore: cheapest ? withTies(cheapest.name, cheapestTies) : '',
           comparable: cheapest !== null,
         };
       });

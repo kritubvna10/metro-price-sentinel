@@ -2,7 +2,7 @@
 
 Metro Vancouver's first culturally-specific grocery affordability tracker. Monitors prices across **22 stores** in Metro Vancouver and calculates two metrics no other public tool tracks:
 
-- **Store Premium Score** — how much each store charges above or below the Statistics Canada BC provincial baseline.
+- **Store Premium Score**: how much more each store's basket costs than the cheapest store, comparing only items priced at every store.
 - **Poverty Penalty** — the extra dollars low-income families pay per bi-weekly basket simply because they cannot afford to buy in bulk.
 
 > **Data: May–October 2026** — 26,802 price observations across 22 stores and 7 culturally specific baskets (191 store snapshots).
@@ -141,19 +141,6 @@ That's all. With automatic deploy enabled (see [Deploy](#deploy-to-github-pages)
    - `deriveChain()` — add a `name.includes('<Chain>')` branch.
 
    Otherwise the store falls back to city/chain `"Other"`.
-
----
-
-## Category → StatCan baseline mapping
-
-| Category | Keywords | StatCan BC Baseline |
-| --- | --- | --- |
-| Staple | rice, bread, oil, flour, atta, shortening, noodle, sesame oil, soy sauce | $4.89 |
-| Produce | tomato, onion, potato, carrot, eggplant, bok choy, garlic, ginger… | $3.42 |
-| Protein | chicken, beef, pork, tofu, tilapia, mackerel, salmon, egg, dal… | $9.18 |
-| Dairy | milk, yogurt, cheese, soy milk, cream, butter | $5.64 |
-
-Source: Statistics Canada Table 18-10-0245-01, BC Consumer Price Index (food components).
 
 ---
 
