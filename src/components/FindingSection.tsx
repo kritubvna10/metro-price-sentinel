@@ -1,9 +1,6 @@
 import { motion } from 'framer-motion';
 import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
-import { PRICIER, PRICIER_BG } from '../theme/tokens';
-
-/** Neighbouring sections' grey, so the tinted band fades in and out at its edges. */
-const SECTION_GREY = '#F9FAFB';
+import { PRICIER } from '../theme/tokens';
 
 // Store names often already embed their city (e.g. "Save-On-Foods Maple
 // Ridge"), so only append " in {city}" when it isn't already there — avoids
@@ -28,12 +25,7 @@ export default function FindingSection(): React.JSX.Element | null {
   const percentMore = Math.round((perTrip / cheapest.basketCost) * 100);
 
   return (
-    <section
-      className="py-24"
-      style={{
-        background: `linear-gradient(180deg, ${SECTION_GREY} 0%, ${PRICIER_BG} 35%, ${PRICIER_BG} 65%, ${SECTION_GREY} 100%)`,
-      }}
-    >
+    <section className="py-24">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 40 }}

@@ -66,7 +66,6 @@ export default function HeroSection(): React.JSX.Element {
   return (
     <section
       className="min-h-screen flex flex-col justify-center pt-14 relative"
-      style={{ backgroundColor: PAPER }}
     >
       <div className="max-w-5xl mx-auto px-6 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-14 lg:items-center">

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { usePriceData, formatPercentMore } from '../hooks/usePriceData';
-import { PRICIER_BG } from '../theme/tokens';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -106,14 +105,7 @@ export default function StorePremiumChart(): React.JSX.Element | null {
   if (loading || data.length === 0) return null;
 
   return (
-    <section
-      id="stores"
-      className="py-24"
-      style={{
-        // Fades in from the grey above and out to the white City Finder below.
-        background: `linear-gradient(180deg, #F9FAFB 0%, ${PRICIER_BG} 35%, ${PRICIER_BG} 65%, #FFFFFF 100%)`,
-      }}
-    >
+    <section id="stores" className="py-24">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

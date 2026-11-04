@@ -111,7 +111,7 @@ export default function PersonaSection(): React.JSX.Element {
   }, [rows]);
 
   return (
-    <section className="py-24 bg-[#F9FAFB]">
+    <section className="py-24">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
