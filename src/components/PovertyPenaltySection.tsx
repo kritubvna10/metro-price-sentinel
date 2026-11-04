@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
+import { PAPER, PRICIER_BG } from '../theme/tokens';
+
+/** The next section's grey, so the tinted band fades out cleanly at its bottom edge. */
+const SECTION_GREY = '#F9FAFB';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -88,7 +92,13 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
   }
 
   return (
-    <section className="py-24 bg-[#F9FAFB]">
+    <section
+      className="py-24"
+      style={{
+        // Fades in from the hero's paper above and out to the grey below.
+        background: `linear-gradient(180deg, ${PAPER} 0%, ${PRICIER_BG} 35%, ${PRICIER_BG} 65%, ${SECTION_GREY} 100%)`,
+      }}
+    >
       <div
         ref={ref}
         className="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-12 items-center"
