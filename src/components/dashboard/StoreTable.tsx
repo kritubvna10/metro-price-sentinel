@@ -62,6 +62,9 @@ const COLUMNS: ColumnDef[] = [
   { label: 'Store premium', align: 'right', hideOnMobile: false, width: '17%' },
 ];
 
+/** Dark red for the Hide table link (7.7:1 on the card). */
+const HIDE_RED = '#8F2D24';
+
 const TABLE_STYLE: React.CSSProperties = {
   width: '100%',
   borderCollapse: 'collapse',
@@ -503,7 +506,8 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
                 fontFamily: SANS,
                 fontWeight: 600,
                 fontSize: '13px',
-                color: INK_MUTED,
+                // Dark red, a deeper shade of the site's pricier red.
+              color: HIDE_RED,
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
