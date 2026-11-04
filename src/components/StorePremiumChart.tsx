@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { usePriceData, formatPercentMore } from '../hooks/usePriceData';
+import { usePriceData, formatPercentMore, type Store } from '../hooks/usePriceData';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -90,9 +90,22 @@ function PremiumRow({
 }
 
 export default function StorePremiumChart(): React.JSX.Element | null {
+  const { stores, loading } = usePriceData('All');
+
+  // Nothing to chart until the CSV yields priced stores.
+  if (loading || !stores.some((store) => store.basketCost > 0)) return null;
+
+  return <StorePremiumBody stores={stores} />;
+}
+
+/**
+ * The chart itself. Kept separate so it only mounts once the data is loaded:
+ * useInView attaches its observer on first render, so the ref'd element must
+ * exist then, or the bars never learn they are in view and stay at 0 width.
+ */
+function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
-  const { stores, loading } = usePriceData('All');
 
   // Most expensive first, so the question "which charge more?" is answered top-down.
   const data: RowDatum[] = stores
@@ -100,9 +113,6 @@ export default function StorePremiumChart(): React.JSX.Element | null {
     .map((store) => ({ name: store.name, percentMore: store.percentMore }))
     .sort((a, b) => b.percentMore - a.percentMore);
   const maxPercent = Math.max(...data.map((d) => d.percentMore), 1);
-
-  // Nothing to chart until the CSV yields priced stores.
-  if (loading || data.length === 0) return null;
 
   return (
     <section id="stores" className="py-24">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
+import { usePriceData, storeChoicePremium, withTies, type Store } from '../hooks/usePriceData';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -69,9 +69,25 @@ function BasketBar({
 }
 
 export default function PovertyPenaltySection(): React.JSX.Element | null {
+  const { stores, loading } = usePriceData('All');
+  const { cheapest, priciest } = storeChoicePremium(stores);
+
+  // Nothing to honestly show until the CSV yields at least two priced stores.
+  if (loading || !cheapest || !priciest || cheapest.name === priciest.name) {
+    return null;
+  }
+
+  return <PenaltyBody stores={stores} />;
+}
+
+/**
+ * The section itself. Kept separate so it only mounts once the data is loaded:
+ * useInView attaches its observer on first render, so the ref'd element must
+ * exist then, or the bars and count-up never start.
+ */
+function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-120px' });
-  const { stores, loading } = usePriceData('All');
   const {
     cheapest,
     priciest,
@@ -82,10 +98,7 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
   } = storeChoicePremium(stores);
   const penalty = useCountUp(gap, 1.2, inView);
 
-  // Nothing to honestly show until the CSV yields at least two priced stores.
-  if (loading || !cheapest || !priciest || cheapest.name === priciest.name) {
-    return null;
-  }
+  if (!cheapest || !priciest) return null;
 
   return (
     <section className="py-24">
