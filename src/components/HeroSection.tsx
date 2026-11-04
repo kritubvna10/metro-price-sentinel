@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download } from 'lucide-react';
 import { usePriceData, storeChoicePremium, withTies, TRIPS_PER_YEAR } from '../hooks/usePriceData';
 import {
-  PAPER,
   SHEET,
   INK,
   INK_MUTED,
   RULE,
   CHEAPER,
+  CHEAPER_BG,
   PRICIER,
+  PRICIER_BG,
   SERIF,
   SANS,
   MONO,
@@ -121,25 +122,36 @@ export default function HeroSection(): React.JSX.Element {
             </motion.p>
 
             <motion.div {...rise(0.36)} className="flex flex-col sm:flex-row gap-3 pt-1">
+              {/* Soft tinted chips, the same treatment as the forecast badges:
+                  primary is filled, secondary is outlined in the same green. */}
               <button
+                type="button"
                 onClick={() => navigate('/dashboard')}
-                className="px-6 py-3 font-semibold transition-opacity hover:opacity-90"
-                style={{ backgroundColor: INK, color: PAPER, fontFamily: SANS, borderRadius: '0px' }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:brightness-95"
+                style={{
+                  backgroundColor: CHEAPER_BG,
+                  color: CHEAPER,
+                  border: `1px solid ${CHEAPER_BG}`,
+                  fontFamily: SANS,
+                  borderRadius: '0px',
+                }}
               >
                 Explore the data
+                <ArrowRight size={18} aria-hidden />
               </button>
               <a
                 href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
                 download
-                className="px-6 py-3 font-semibold text-center transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:bg-[#E6EEE7]"
                 style={{
-                  border: `1px solid ${INK}`,
-                  color: INK,
+                  border: `1px solid ${CHEAPER}`,
+                  color: CHEAPER,
                   fontFamily: SANS,
                   borderRadius: '0px',
                   textDecoration: 'none',
                 }}
               >
+                <Download size={18} aria-hidden />
                 Download dataset
               </a>
             </motion.div>
@@ -147,7 +159,9 @@ export default function HeroSection(): React.JSX.Element {
 
           {/* Right: the headline stat, as a ruled front-page stat box. The big
               number leads; the two stores and the arithmetic below show where it
-              comes from. Only the number wears colour (the pricier signal). */}
+              comes from. Figures sit on soft tinted chips like the forecast
+              badges: red tint for the premium and the priciest store, green for
+              the cheapest. */}
           <motion.figure
             {...rise(0.24)}
             style={{
@@ -177,8 +191,10 @@ export default function HeroSection(): React.JSX.Element {
                 style={{
                   fontFamily: MONO,
                   fontWeight: 500,
-                  fontSize: 'clamp(52px, 8vw, 72px)',
+                  fontSize: 'clamp(48px, 7vw, 66px)',
                   color: PRICIER,
+                  backgroundColor: PRICIER_BG,
+                  padding: '6px 14px',
                   lineHeight: 1,
                   letterSpacing: '-0.02em',
                 }}
@@ -217,42 +233,41 @@ export default function HeroSection(): React.JSX.Element {
                     name: withTies(priciest.name, priciestTies),
                     cost: priciest.basketCost,
                     color: PRICIER,
+                    tint: PRICIER_BG,
                   },
                   {
                     role: 'Cheapest',
                     name: withTies(cheapest.name, cheapestTies),
                     cost: cheapest.basketCost,
                     color: CHEAPER,
+                    tint: CHEAPER_BG,
                   },
                 ].map((row) => (
                   <div
                     key={row.role}
-                    className="grid items-baseline gap-x-3"
+                    className="grid items-center gap-x-3"
                     style={{
-                      gridTemplateColumns: '10px 1fr auto',
+                      gridTemplateColumns: '1fr auto',
                       padding: '10px 0',
                       borderBottom: `1px solid ${RULE}`,
                     }}
                   >
-                    <span
-                      aria-hidden
-                      style={{
-                        width: '8px',
-                        height: '8px',
-                        borderRadius: '9999px',
-                        backgroundColor: row.color,
-                        // Sit beside the first line even when the name wraps.
-                        alignSelf: 'start',
-                        marginTop: '6px',
-                      }}
-                    />
                     <dt style={{ fontFamily: SANS, fontSize: '14px', color: INK, lineHeight: 1.35 }}>
                       <span style={{ color: INK_MUTED }}>{row.role}: </span>
                       {row.name}
                     </dt>
                     <dd
                       className="tabular-nums"
-                      style={{ fontFamily: MONO, fontSize: '14px', color: INK, margin: 0 }}
+                      style={{
+                        fontFamily: MONO,
+                        fontSize: '14px',
+                        fontWeight: 500,
+                        color: row.color,
+                        backgroundColor: row.tint,
+                        padding: '5px 10px',
+                        margin: 0,
+                        whiteSpace: 'nowrap',
+                      }}
                     >
                       ${row.cost.toFixed(2)}
                     </dd>
