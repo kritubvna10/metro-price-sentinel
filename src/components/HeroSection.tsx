@@ -168,7 +168,7 @@ export default function HeroSection(): React.JSX.Element {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid #E5E7EB',
-              padding: '18px 28px 16px',
+              padding: '14px 24px 12px',
               margin: 0,
             }}
           >
@@ -185,13 +185,13 @@ export default function HeroSection(): React.JSX.Element {
               The store-choice premium
             </figcaption>
 
-            <div className="flex flex-wrap items-baseline gap-x-3" style={{ marginTop: '8px' }}>
+            <div className="flex flex-wrap items-baseline gap-x-3" style={{ marginTop: '4px' }}>
               <span
                 className="tabular-nums"
                 style={{
                   fontFamily: MONO,
                   fontWeight: 500,
-                  fontSize: 'clamp(42px, 6vw, 56px)',
+                  fontSize: 'clamp(38px, 5vw, 48px)',
                   // Plain red figure, no chip behind it.
                   color: PRICIER,
                   lineHeight: 1,
@@ -208,11 +208,11 @@ export default function HeroSection(): React.JSX.Element {
             <p
               style={{
                 fontFamily: SANS,
-                fontSize: '15px',
+                fontSize: '14px',
                 color: INK,
                 lineHeight: 1.5,
-                marginTop: '8px',
-                maxWidth: '34ch',
+                marginTop: '6px',
+                maxWidth: 'none',
               }}
             >
               Extra a household pays for the same basket at the priciest store instead
@@ -222,7 +222,7 @@ export default function HeroSection(): React.JSX.Element {
             {cheapest && priciest && (
               <dl
                 style={{
-                  marginTop: '12px',
+                  marginTop: '10px',
                   borderTop: `1px solid ${RULE}`,
                 }}
               >
@@ -245,7 +245,7 @@ export default function HeroSection(): React.JSX.Element {
                     className="grid items-center gap-x-3"
                     style={{
                       gridTemplateColumns: '1fr auto',
-                      padding: '6px 0',
+                      padding: '4px 0',
                       borderBottom: `1px solid ${RULE}`,
                     }}
                   >
@@ -279,7 +279,7 @@ export default function HeroSection(): React.JSX.Element {
                   fontFamily: MONO,
                   fontSize: '12px',
                   color: INK_MUTED,
-                  marginTop: '8px',
+                  marginTop: '6px',
                 }}
               >
                 ${perTrip.toFixed(2)} more per trip × {TRIPS_PER_YEAR} trips a year
