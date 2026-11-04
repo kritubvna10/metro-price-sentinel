@@ -80,7 +80,7 @@ export default function HeroSection(): React.JSX.Element {
       className="min-h-screen flex flex-col justify-center pt-14 pb-24 relative"
     >
       <div className="max-w-5xl mx-auto px-6 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-14 lg:items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-10 lg:items-center">
           {/* Left: kicker + headline + CTAs */}
           <div className="flex flex-col gap-6">
             <motion.p
