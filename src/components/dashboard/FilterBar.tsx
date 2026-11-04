@@ -290,7 +290,6 @@ export default function FilterBar({
 
   return (
     <section
-      className="sticky top-4 z-20"
       style={{
         backgroundColor: SHEET,
         borderRadius: '0px',
