@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { usePriceData, formatPercentMore, type Store } from '../hooks/usePriceData';
-import { INK, INK_MUTED, RULE, CHEAPER, CHEAPER_BG, PRICIER } from '../theme/tokens';
+import { INK, RULE, CHEAPER, CHEAPER_BG, PRICIER, PRICIER_BG } from '../theme/tokens';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -15,11 +15,37 @@ const DM_MONO = "'DM Mono', monospace";
 const BAR_GREY = '#8C8579';
 
 /**
- * The card sits on the same soft green as the hero buttons and stat box. A
- * slightly deeper green marks the hovered row.
+ * The chart sits on a soft wash rather than a box: faded red at the top (the
+ * priciest stores) easing into faded green at the bottom (the cheapest), with
+ * the edges dissolving into the page.
  */
-const CARD_BG = CHEAPER_BG;
-const ROW_HOVER_BG = '#DCE7DE';
+const WASH_TOP = PRICIER_BG;
+const WASH_BOTTOM = CHEAPER_BG;
+const WASH_BACKGROUND = `linear-gradient(180deg, ${WASH_TOP} 0%, ${WASH_BOTTOM} 100%)`;
+/** Fades all four edges to transparent so the wash has no hard border. */
+const WASH_MASK =
+  'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), ' +
+  'linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent)';
+
+/** Soft darkening laid over the wash on the hovered row. */
+const HOVER_SHADE = 'rgba(28, 27, 24, 0.05)';
+
+/**
+ * Grey for secondary text on the wash. A touch darker than INK_MUTED so it
+ * keeps 4.5:1 on the red end too (4.85:1; INK_MUTED is 4.43:1 there).
+ */
+const CHART_MUTED = '#68645A';
+
+/** Blends two #rrggbb colours; t = 0 gives `a`, t = 1 gives `b`. */
+function mixHex(a: string, b: string, t: number): string {
+  const channel = (hex: string, i: number): number => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const parts = [0, 1, 2].map((i) =>
+    Math.round(channel(a, i) + (channel(b, i) - channel(a, i)) * t)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${parts.join('')}`;
+}
 
 /** Horizontal room kept at the end of each bar for its value label. */
 const LABEL_SPACE = 64;
@@ -79,6 +105,7 @@ function PremiumRow({
   axisMax,
   ticks,
   isPriciest,
+  rowBg,
   index,
   inView,
 }: {
@@ -86,6 +113,8 @@ function PremiumRow({
   axisMax: number;
   ticks: number[];
   isPriciest: boolean;
+  /** The wash colour behind this row, so label patches blend in. */
+  rowBg: string;
   index: number;
   inView: boolean;
 }): React.JSX.Element {
@@ -103,7 +132,7 @@ function PremiumRow({
       className={ROW_GRID}
       style={{
         minHeight: `${ROW_HEIGHT}px`,
-        backgroundColor: hovered ? ROW_HOVER_BG : 'transparent',
+        backgroundColor: hovered ? HOVER_SHADE : 'transparent',
         transition: 'background-color 0.12s ease',
       }}
     >
@@ -135,7 +164,7 @@ function PremiumRow({
               height: '10px',
               borderRadius: '9999px',
               backgroundColor: CHEAPER,
-              boxShadow: `0 0 0 2px ${CARD_BG}`,
+              boxShadow: `0 0 0 2px ${rowBg}`,
             }}
           />
         ) : (
@@ -167,15 +196,17 @@ function PremiumRow({
             fontFamily: DM_MONO,
             fontSize: '12px',
             fontWeight: emphasis ? 600 : 400,
-            color: emphasis ? INK : INK_MUTED,
-            // Same colour as the row behind it, so gridlines pass behind the text.
-            backgroundColor: hovered ? ROW_HOVER_BG : CARD_BG,
+            color: emphasis ? INK : CHART_MUTED,
+            // Same colour as the wash behind it, so gridlines pass behind the text.
+            background: hovered
+              ? `linear-gradient(${HOVER_SHADE}, ${HOVER_SHADE}), ${rowBg}`
+              : rowBg,
             padding: '0 3px',
           }}
         >
           {value}
           {hovered && (
-            <span style={{ color: INK_MUTED, fontWeight: 400 }}>
+            <span style={{ color: CHART_MUTED, fontWeight: 400 }}>
               {' '}· ${datum.basketCost.toFixed(2)}
             </span>
           )}
@@ -196,7 +227,7 @@ function LegendItem({
   return (
     <span className="inline-flex items-center gap-2">
       {mark}
-      <span style={{ fontFamily: INTER, fontSize: '13px', color: INK_MUTED }}>{label}</span>
+      <span style={{ fontFamily: INTER, fontSize: '13px', color: CHART_MUTED }}>{label}</span>
     </span>
   );
 }
@@ -253,22 +284,30 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
           <h2 className="text-3xl font-bold mb-3" style={{ fontFamily: INTER, color: INK }}>
             Which stores charge more?
           </h2>
-          <p className="mb-10" style={{ fontFamily: INTER, color: INK_MUTED }}>
+          <p className="mb-10" style={{ fontFamily: INTER, color: CHART_MUTED }}>
             Each bar is a store&rsquo;s basket price measured against the cheapest
             store in the network. Longer bars cost more; the cheapest store is the
             0% reference.
           </p>
 
-          <div
-            ref={ref}
-            className="border p-4 sm:p-6"
-            style={{ backgroundColor: CARD_BG, borderColor: CARD_BG }}
-          >
+          <div ref={ref} className="relative isolate p-4 sm:p-6">
+            {/* The faded red-to-green wash, behind the chart with soft edges. */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10"
+              style={{
+                background: WASH_BACKGROUND,
+                maskImage: WASH_MASK,
+                WebkitMaskImage: WASH_MASK,
+                maskComposite: 'intersect',
+                WebkitMaskComposite: 'source-in',
+              }}
+            />
             {/* Scale: percent above the cheapest store, aligned to the gridlines. */}
             <div className={ROW_GRID} style={{ marginBottom: '6px' }}>
               <span
                 className="hidden sm:inline text-right self-end"
-                style={{ fontFamily: INTER, fontSize: '11px', color: INK_MUTED }}
+                style={{ fontFamily: INTER, fontSize: '11px', color: CHART_MUTED }}
               >
                 Above cheapest
               </span>
@@ -282,7 +321,7 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
                       transform: t === 0 ? 'none' : 'translateX(-50%)',
                       fontFamily: DM_MONO,
                       fontSize: '11px',
-                      color: INK_MUTED,
+                      color: CHART_MUTED,
                     }}
                   >
                     {t}%
@@ -299,6 +338,9 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
                   axisMax={axisMax}
                   ticks={ticks}
                   isPriciest={maxPercent > 0 && datum.percentMore === maxPercent}
+                  // Rows sit between the scale and the legend, so map them onto
+                  // the middle of the wash.
+                  rowBg={mixHex(WASH_TOP, WASH_BOTTOM, 0.06 + (0.86 * (index + 0.5)) / data.length)}
                   index={index}
                   inView={inView}
                 />
