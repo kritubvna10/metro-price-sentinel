@@ -158,16 +158,17 @@ export default function HeroSection(): React.JSX.Element {
             </motion.div>
           </div>
 
-          {/* Right: the headline stat in a plain white rectangle, the same card
-              as the Store Choice Premium section. The big number leads; the two
+          {/* Right: the headline stat in a soft green rectangle, the same green
+              as the hero buttons. The big number leads; the two
               stores and the arithmetic below show where it comes from. Figures
               are plain coloured text: red for the premium and the priciest
               store, green for the cheapest. */}
           <motion.figure
             {...rise(0.24)}
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E5E7EB',
+              // The same soft green as the Explore the data button.
+              backgroundColor: CHEAPER_BG,
+              border: `1px solid ${CHEAPER_BG}`,
               padding: '14px 24px 12px',
               margin: 0,
             }}
