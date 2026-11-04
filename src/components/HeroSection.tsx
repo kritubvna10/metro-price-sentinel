@@ -10,7 +10,6 @@ import {
   CHEAPER,
   CHEAPER_BG,
   PRICIER,
-  PRICIER_BG,
   SERIF,
   SANS,
   MONO,
@@ -162,8 +161,8 @@ export default function HeroSection(): React.JSX.Element {
           {/* Right: the headline stat in a plain white rectangle, the same card
               as the Store Choice Premium section. The big number leads; the two
               stores and the arithmetic below show where it comes from. Figures
-              sit on soft tinted chips like the forecast badges: red tint for the
-              premium and the priciest store, green for the cheapest. */}
+              are plain coloured text: red for the premium and the priciest
+              store, green for the cheapest. */}
           <motion.figure
             {...rise(0.24)}
             style={{
@@ -233,14 +232,12 @@ export default function HeroSection(): React.JSX.Element {
                     name: withTies(priciest.name, priciestTies),
                     cost: priciest.basketCost,
                     color: PRICIER,
-                    tint: PRICIER_BG,
                   },
                   {
                     role: 'Cheapest',
                     name: withTies(cheapest.name, cheapestTies),
                     cost: cheapest.basketCost,
                     color: CHEAPER,
-                    tint: CHEAPER_BG,
                   },
                 ].map((row) => (
                   <div
@@ -262,9 +259,8 @@ export default function HeroSection(): React.JSX.Element {
                         fontFamily: MONO,
                         fontSize: '14px',
                         fontWeight: 500,
+                        // Plain coloured figure, no chip behind it.
                         color: row.color,
-                        backgroundColor: row.tint,
-                        padding: '3px 10px',
                         margin: 0,
                         whiteSpace: 'nowrap',
                       }}
