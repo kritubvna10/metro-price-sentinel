@@ -122,7 +122,7 @@ export default function HeroSection(): React.JSX.Element {
 
             <motion.div {...rise(0.36)} className="flex flex-col sm:flex-row gap-3 pt-1">
               {/* Soft tinted chips, the same treatment as the forecast badges:
-                  primary is filled, secondary is outlined in the same green. */}
+                  a soft green chip with red text for both buttons. */}
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
@@ -142,10 +142,11 @@ export default function HeroSection(): React.JSX.Element {
               <a
                 href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
                 download
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:bg-[#E6EEE7]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:brightness-95"
                 style={{
-                  border: `1px solid ${CHEAPER}`,
-                  // Red text and icon, matching Explore the data.
+                  // Same soft green chip and red text as Explore the data.
+                  backgroundColor: CHEAPER_BG,
+                  border: `1px solid ${CHEAPER_BG}`,
                   color: PRICIER,
                   fontFamily: SANS,
                   borderRadius: '0px',
