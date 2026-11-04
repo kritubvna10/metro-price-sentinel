@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { usePriceData, formatPercentMore, type Store } from '../hooks/usePriceData';
-import { SHEET, PAPER, INK, INK_MUTED, RULE, CHEAPER, PRICIER } from '../theme/tokens';
+import { INK, INK_MUTED, RULE, CHEAPER, CHEAPER_BG, PRICIER } from '../theme/tokens';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
@@ -13,6 +13,13 @@ const DM_MONO = "'DM Mono', monospace";
  * Text stays in ink; the coloured mark beside it carries the meaning.
  */
 const BAR_GREY = '#8C8579';
+
+/**
+ * The card sits on the same soft green as the hero buttons and stat box. A
+ * slightly deeper green marks the hovered row.
+ */
+const CARD_BG = CHEAPER_BG;
+const ROW_HOVER_BG = '#DCE7DE';
 
 /** Horizontal room kept at the end of each bar for its value label. */
 const LABEL_SPACE = 64;
@@ -96,7 +103,7 @@ function PremiumRow({
       className={ROW_GRID}
       style={{
         minHeight: `${ROW_HEIGHT}px`,
-        backgroundColor: hovered ? PAPER : 'transparent',
+        backgroundColor: hovered ? ROW_HOVER_BG : 'transparent',
         transition: 'background-color 0.12s ease',
       }}
     >
@@ -128,7 +135,7 @@ function PremiumRow({
               height: '10px',
               borderRadius: '9999px',
               backgroundColor: CHEAPER,
-              boxShadow: `0 0 0 2px ${SHEET}`,
+              boxShadow: `0 0 0 2px ${CARD_BG}`,
             }}
           />
         ) : (
@@ -162,7 +169,7 @@ function PremiumRow({
             fontWeight: emphasis ? 600 : 400,
             color: emphasis ? INK : INK_MUTED,
             // Same colour as the row behind it, so gridlines pass behind the text.
-            backgroundColor: hovered ? PAPER : SHEET,
+            backgroundColor: hovered ? ROW_HOVER_BG : CARD_BG,
             padding: '0 3px',
           }}
         >
@@ -255,7 +262,7 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
           <div
             ref={ref}
             className="border p-4 sm:p-6"
-            style={{ backgroundColor: SHEET, borderColor: RULE }}
+            style={{ backgroundColor: CARD_BG, borderColor: CARD_BG }}
           >
             {/* Scale: percent above the cheapest store, aligned to the gridlines. */}
             <div className={ROW_GRID} style={{ marginBottom: '6px' }}>
