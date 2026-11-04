@@ -10,10 +10,17 @@ import {
   CHEAPER,
   CHEAPER_BG,
   PRICIER,
+  PRICIER_BG,
   SERIF,
   SANS,
   MONO,
 } from '../theme/tokens';
+
+/**
+ * Grey for labels inside the faded-red stat box. A touch darker than INK_MUTED
+ * so it keeps 4.5:1 contrast on PRICIER_BG (4.85:1; INK_MUTED is 4.43:1).
+ */
+const BOX_MUTED = '#68645A';
 
 /** Tracks the OS "reduce motion" setting so we can skip the count-up + entrances. */
 function usePrefersReducedMotion(): boolean {
@@ -158,17 +165,16 @@ export default function HeroSection(): React.JSX.Element {
             </motion.div>
           </div>
 
-          {/* Right: the headline stat in a soft green rectangle, the same green
-              as the hero buttons. The big number leads; the two
-              stores and the arithmetic below show where it comes from. Figures
-              are plain coloured text: red for the premium and the priciest
-              store, green for the cheapest. */}
+          {/* Right: the headline stat in a faded red rectangle. The big number
+              leads; the two stores and the arithmetic below show where it comes
+              from. Figures are plain coloured text: red for the premium and the
+              priciest store, green for the cheapest. */}
           <motion.figure
             {...rise(0.24)}
             style={{
-              // The same soft green as the Explore the data button.
-              backgroundColor: CHEAPER_BG,
-              border: `1px solid ${CHEAPER_BG}`,
+              // Faded red, the pricier tint.
+              backgroundColor: PRICIER_BG,
+              border: `1px solid ${PRICIER_BG}`,
               padding: '14px 24px 12px',
               margin: 0,
             }}
@@ -180,7 +186,7 @@ export default function HeroSection(): React.JSX.Element {
                 fontWeight: 700,
                 fontSize: '11px',
                 letterSpacing: '0.08em',
-                color: INK_MUTED,
+                color: BOX_MUTED,
               }}
             >
               The store-choice premium
@@ -201,7 +207,7 @@ export default function HeroSection(): React.JSX.Element {
               >
                 ${Math.round(count).toLocaleString()}
               </span>
-              <span style={{ fontFamily: SANS, fontSize: '15px', color: INK_MUTED }}>
+              <span style={{ fontFamily: SANS, fontSize: '15px', color: BOX_MUTED }}>
                 per year
               </span>
             </div>
@@ -251,7 +257,7 @@ export default function HeroSection(): React.JSX.Element {
                     }}
                   >
                     <dt style={{ fontFamily: SANS, fontSize: '14px', color: INK, lineHeight: 1.35 }}>
-                      <span style={{ color: INK_MUTED }}>{row.role}: </span>
+                      <span style={{ color: BOX_MUTED }}>{row.role}: </span>
                       {row.name}
                     </dt>
                     <dd
@@ -279,7 +285,7 @@ export default function HeroSection(): React.JSX.Element {
                 style={{
                   fontFamily: MONO,
                   fontSize: '12px',
-                  color: INK_MUTED,
+                  color: BOX_MUTED,
                   marginTop: '6px',
                 }}
               >
