@@ -99,7 +99,7 @@ function Masthead(): React.JSX.Element {
   return (
     // Stays pinned to the top while the dashboard scrolls beneath it; the paper
     // background keeps content from showing through.
-    <div className="sticky top-0 z-30 mb-8 pt-4" style={{ backgroundColor: PAPER }}>
+    <div id="dashboard-masthead" className="sticky top-0 z-30 mb-8 pt-4" style={{ backgroundColor: PAPER }}>
       <Link
         to="/"
         className="inline-flex items-center text-sm transition-opacity hover:opacity-60"
@@ -235,6 +235,24 @@ export default function Dashboard(): React.JSX.Element {
   );
 
   const isEmpty = filteredStores.length === 0;
+
+  // Publish the pinned masthead's height as --masthead-h, so sections that pin
+  // their own header (the store table) stick just below it at any width.
+  useEffect(() => {
+    const masthead = document.getElementById('dashboard-masthead');
+    if (!masthead) return;
+    const root = document.documentElement;
+    const update = (): void => {
+      root.style.setProperty('--masthead-h', `${masthead.offsetHeight}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(masthead);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--masthead-h');
+    };
+  }, []);
 
   // Restore the page title the visitor arrived with when leaving the dashboard.
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight, Table2 } from 'lucide-react';
 import {
   formatPercentMore,
   type BasketCoverage,
@@ -47,25 +47,38 @@ interface ColumnDef {
   align: 'left' | 'right';
   /** Hidden below the `md` breakpoint to keep the table readable on phones. */
   hideOnMobile: boolean;
+  /**
+   * Share of the table width. The pinned column headings and the rows are two
+   * separate fixed-layout tables, so both use these widths to stay aligned.
+   */
+  width: string;
 }
 
 const COLUMNS: ColumnDef[] = [
-  { label: 'Store', align: 'left', hideOnMobile: false },
-  { label: 'City', align: 'left', hideOnMobile: true },
-  { label: 'Chain', align: 'left', hideOnMobile: true },
-  { label: 'Basket cost', align: 'right', hideOnMobile: false },
-  { label: 'Store premium', align: 'right', hideOnMobile: false },
+  { label: 'Store', align: 'left', hideOnMobile: false, width: '36%' },
+  { label: 'City', align: 'left', hideOnMobile: true, width: '17%' },
+  { label: 'Chain', align: 'left', hideOnMobile: true, width: '15%' },
+  { label: 'Basket cost', align: 'right', hideOnMobile: false, width: '15%' },
+  { label: 'Store premium', align: 'right', hideOnMobile: false, width: '17%' },
 ];
+
+const TABLE_STYLE: React.CSSProperties = {
+  width: '100%',
+  borderCollapse: 'collapse',
+  tableLayout: 'fixed',
+};
 
 /** Tailwind utility that collapses a cell on mobile and restores it at `md`. */
 const HIDE_ON_MOBILE = 'hidden md:table-cell';
 
-/** Ruled sheet — a printed table, not a floating shadowed card. */
+/**
+ * Ruled sheet — a printed table, not a floating shadowed card. No overflow
+ * clipping, so the pinned header can stick while the rows scroll.
+ */
 const CARD_STYLE: React.CSSProperties = {
   backgroundColor: SHEET,
   borderRadius: '0px',
   border: `1px solid ${RULE}`,
-  overflow: 'hidden',
 };
 
 function sortStores(source: Store[], key: SortKey): Store[] {
@@ -223,8 +236,8 @@ function StoreFilter({
             color: INK,
             cursor: 'pointer',
             width: '100%',
-            padding: 0,
-            paddingRight: '22px',
+            // Room on the right for the chevron.
+            padding: '0 22px 0 0',
           }}
         >
           {storeOptions.map((option) => (
@@ -250,7 +263,8 @@ const TH_STYLE: React.CSSProperties = {
   color: INK_MUTED,
   textAlign: 'left',
   padding: '12px 24px',
-  whiteSpace: 'nowrap',
+  // Headings may wrap so they fit the narrow columns on a phone.
+  whiteSpace: 'normal',
 };
 
 const TD_TEXT_STYLE: React.CSSProperties = {
@@ -281,17 +295,17 @@ function StoreRow({ store }: { store: Store }): React.JSX.Element {
         transition: 'background-color 0.12s ease',
       }}
     >
-      <td style={{ ...TD_TEXT_STYLE, fontWeight: 600, color: INK }}>
+      <td style={{ ...TD_TEXT_STYLE, fontWeight: 600, color: INK, width: COLUMNS[0].width }}>
         {store.name}
       </td>
-      <td className={HIDE_ON_MOBILE} style={TD_TEXT_STYLE}>
+      <td className={HIDE_ON_MOBILE} style={{ ...TD_TEXT_STYLE, width: COLUMNS[1].width }}>
         {store.city}
       </td>
-      <td className={HIDE_ON_MOBILE} style={TD_TEXT_STYLE}>
+      <td className={HIDE_ON_MOBILE} style={{ ...TD_TEXT_STYLE, width: COLUMNS[2].width }}>
         {store.chain}
       </td>
-      <td style={TD_NUM_STYLE}>${store.basketCost.toFixed(2)}</td>
-      <td style={{ ...TD_TEXT_STYLE, textAlign: 'right' }}>
+      <td style={{ ...TD_NUM_STYLE, width: COLUMNS[3].width }}>${store.basketCost.toFixed(2)}</td>
+      <td style={{ ...TD_TEXT_STYLE, textAlign: 'right', width: COLUMNS[4].width }}>
         <PremiumChip percentMore={store.percentMore} />
       </td>
     </tr>
@@ -349,7 +363,55 @@ function CoverageNote({ coverage }: { coverage: BasketCoverage[] }): React.JSX.E
   );
 }
 
+/** Collapsed entry point, the same look as the Price forecast panel. */
+function EntryButton({
+  onOpen,
+  storeCount,
+}: {
+  onOpen: () => void;
+  storeCount: number;
+}): React.JSX.Element {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-expanded={false}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '16px',
+        width: '100%',
+        textAlign: 'left',
+        border: 'none',
+        borderRadius: '0px',
+        cursor: 'pointer',
+        padding: '18px 24px',
+        backgroundColor: hovered ? PAPER : SHEET,
+        transition: 'background-color 0.15s ease',
+      }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <Table2 size={20} color={INK} aria-hidden />
+        <span style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+          <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: '16px', color: INK }}>
+            Store-level results
+          </span>
+          <span style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED }}>
+            Sort and compare all {storeCount} stores in this analysis.
+          </span>
+        </span>
+      </span>
+      <ChevronRight size={20} color={INK_MUTED} aria-hidden />
+    </button>
+  );
+}
+
 export default function StoreTable({ stores, coverage }: StoreTableProps): React.JSX.Element {
+  const [open, setOpen] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>('best');
 
   // The store filter is local to this section: it only narrows the table rows
@@ -374,77 +436,105 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
     return sortStores(scoped, sortKey);
   }, [stores, sortKey, activeStore]);
 
-  return (
-    <section style={CARD_STYLE}>
-      <header
-        style={{
-          padding: '24px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: '16px',
-        }}
-      >
-        <div>
-          <h2
-            style={{
-              fontFamily: SERIF,
-              fontWeight: 600,
-              fontSize: '24px',
-              color: INK,
-              lineHeight: 1.2,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            Store-level results
-          </h2>
-          <p
-            style={{
-              fontFamily: SANS,
-              fontWeight: 400,
-              fontSize: '14px',
-              color: INK_MUTED,
-              lineHeight: 1.55,
-              marginTop: '6px',
-            }}
-          >
-            Sort and compare stores in this analysis.
-          </p>
-        </div>
+  if (!open) {
+    return <EntryButton onOpen={() => setOpen(true)} storeCount={stores.length} />;
+  }
 
-        <div
+  return (
+    <section style={CARD_STYLE} aria-label="Store-level results">
+      {/* Pinned while the rows scroll: the title, controls and column headings
+          stay just under the dashboard masthead (its height is published as
+          --masthead-h by the Dashboard page). Only from md up: on a phone the
+          pinned block would cover half the screen. */}
+      <div
+        className="md:sticky z-20"
+        style={{ top: 'var(--masthead-h, 0px)', backgroundColor: SHEET }}
+      >
+        <header
           style={{
+            padding: '24px',
             display: 'flex',
             flexWrap: 'wrap',
-            alignItems: 'flex-end',
-            gap: '12px',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '16px',
           }}
         >
-          <StoreFilter
-            store={activeStore}
-            storeOptions={storeOptions}
-            onStoreChange={setSelectedStore}
-          />
-          <div
-            role="group"
-            aria-label="Sort stores"
-            style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <SortPill
-                key={option.key}
-                option={option}
-                active={sortKey === option.key}
-                onSelect={setSortKey}
-              />
-            ))}
+          <div>
+            <h2
+              style={{
+                fontFamily: SERIF,
+                fontWeight: 600,
+                fontSize: '24px',
+                color: INK,
+                lineHeight: 1.2,
+                letterSpacing: '-0.01em',
+              }}
+            >
+              Store-level results
+            </h2>
+            <p
+              style={{
+                fontFamily: SANS,
+                fontWeight: 400,
+                fontSize: '14px',
+                color: INK_MUTED,
+                lineHeight: 1.55,
+                marginTop: '6px',
+              }}
+            >
+              Sort and compare stores in this analysis.
+            </p>
           </div>
-        </div>
-      </header>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'flex-end',
+              gap: '12px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="w-full text-right"
+              style={{
+                fontFamily: SANS,
+                fontWeight: 600,
+                fontSize: '13px',
+                color: INK_MUTED,
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            >
+              Hide table
+            </button>
+            <StoreFilter
+              store={activeStore}
+              storeOptions={storeOptions}
+              onStoreChange={setSelectedStore}
+            />
+            <div
+              role="group"
+              aria-label="Sort stores"
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
+            >
+              {SORT_OPTIONS.map((option) => (
+                <SortPill
+                  key={option.key}
+                  option={option}
+                  active={sortKey === option.key}
+                  onSelect={setSortKey}
+                />
+              ))}
+            </div>
+          </div>
+        </header>
+
+        <table style={TABLE_STYLE}>
           <thead>
             <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
               {COLUMNS.map((column) => (
@@ -455,6 +545,7 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
                   style={{
                     ...TH_STYLE,
                     textAlign: column.align,
+                    width: column.width,
                   }}
                 >
                   {column.label}
@@ -462,13 +553,16 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
               ))}
             </tr>
           </thead>
-          <tbody>
-            {sorted.map((store) => (
-              <StoreRow key={store.name} store={store} />
-            ))}
-          </tbody>
         </table>
       </div>
+
+      <table style={TABLE_STYLE}>
+        <tbody>
+          {sorted.map((store) => (
+            <StoreRow key={store.name} store={store} />
+          ))}
+        </tbody>
+      </table>
 
       <footer style={{ padding: '16px 24px 20px', borderTop: `1px solid ${RULE}` }}>
         <CoverageNote coverage={coverage} />
