@@ -97,7 +97,9 @@ function Spinner(): React.JSX.Element {
  */
 function Masthead(): React.JSX.Element {
   return (
-    <div className="mb-8">
+    // Stays pinned to the top while the dashboard scrolls beneath it; the paper
+    // background keeps content from showing through.
+    <div className="sticky top-0 z-30 mb-8 pt-4" style={{ backgroundColor: PAPER }}>
       <Link
         to="/"
         className="inline-flex items-center text-sm transition-opacity hover:opacity-60"
