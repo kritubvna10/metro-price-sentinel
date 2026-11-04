@@ -145,7 +145,8 @@ export default function HeroSection(): React.JSX.Element {
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:bg-[#E6EEE7]"
                 style={{
                   border: `1px solid ${CHEAPER}`,
-                  color: CHEAPER,
+                  // Red text and icon, matching Explore the data.
+                  color: PRICIER,
                   fontFamily: SANS,
                   borderRadius: '0px',
                   textDecoration: 'none',
