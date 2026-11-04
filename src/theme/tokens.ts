@@ -22,6 +22,8 @@ export const CHEAPER = '#2E6B4F'; // green — cheaper store
 export const CHEAPER_BG = '#E6EEE7';
 export const PRICIER = '#B23A2E'; // red — pricier store
 export const PRICIER_BG = '#F4E6E1';
+/** Deeper pricier red for small text links such as "Hide table" (7.7:1 on SHEET). */
+export const PRICIER_DEEP = '#8F2D24';
 
 // ── Type tiers: serif headlines · gothic body · monospace figures ──────────
 export const SERIF = "'Fraunces', 'Times New Roman', serif";

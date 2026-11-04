@@ -19,6 +19,7 @@ import {
   CHEAPER_BG,
   PRICIER,
   PRICIER_BG,
+  PRICIER_DEEP,
 } from '../../theme/tokens';
 
 /**
@@ -50,7 +51,6 @@ const CARD_STYLE: React.CSSProperties = {
   backgroundColor: SHEET,
   borderRadius: '0px',
   border: `1px solid ${RULE}`,
-  overflow: 'hidden',
 };
 
 const MONTHS_SHORT = [
@@ -346,6 +346,23 @@ const TH_STYLE: React.CSSProperties = {
 
 const HIDE_ON_MOBILE = 'hidden md:table-cell';
 
+/**
+ * Column widths: Store, Last actual, Predicted next, Change. The pinned column
+ * headings and the rows are separate fixed-layout tables, so both use these to
+ * stay aligned.
+ */
+const COL_WIDTHS = ['40%', '22%', '18%', '20%'] as const;
+
+/**
+ * Fixed column widths (md:table-fixed) apply from md up, where the column
+ * headings sit in a separate pinned table. On phones the table lays out
+ * normally and scrolls sideways inside the card.
+ */
+const TABLE_STYLE: React.CSSProperties = {
+  width: '100%',
+  borderCollapse: 'collapse',
+};
+
 /** One store row in the forecast list; click toggles its product detail. */
 function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Element {
   const [open, setOpen] = useState(false);
@@ -374,6 +391,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             color: INK,
             padding: '16px 24px',
             verticalAlign: 'middle',
+            width: COL_WIDTHS[0],
           }}
         >
           <span
@@ -398,6 +416,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             textAlign: 'right',
             padding: '16px 24px',
             verticalAlign: 'middle',
+            width: COL_WIDTHS[1],
           }}
         >
           {money(store.last_actual_basket)}
@@ -424,6 +443,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             textAlign: 'right',
             padding: '16px 24px',
             verticalAlign: 'middle',
+            width: COL_WIDTHS[2],
           }}
         >
           {money(store.predicted_basket)}
@@ -435,6 +455,7 @@ function StoreForecastRow({ store }: { store: ForecastStore }): React.JSX.Elemen
             textAlign: 'right',
             padding: '16px 24px',
             verticalAlign: 'middle',
+            width: COL_WIDTHS[3],
           }}
         >
           <DirectionBadge change={change} base={store.last_actual_basket} />
@@ -580,140 +601,156 @@ export default function ForecastPanel(): React.JSX.Element | null {
     return <EntryButton onOpen={() => setOpen(true)} windowLabel={windowLabel} />;
   }
 
+  const headRow = (
+    <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
+      <th scope="col" style={{ ...TH_STYLE, textAlign: 'left', width: COL_WIDTHS[0] }}>
+        Store
+      </th>
+      <th
+        scope="col"
+        className={HIDE_ON_MOBILE}
+        style={{ ...TH_STYLE, textAlign: 'right', width: COL_WIDTHS[1] }}
+      >
+        Last actual
+      </th>
+      <th scope="col" style={{ ...TH_STYLE, textAlign: 'right', width: COL_WIDTHS[2] }}>
+        Predicted next
+      </th>
+      <th scope="col" style={{ ...TH_STYLE, textAlign: 'right', width: COL_WIDTHS[3] }}>
+        Change
+      </th>
+    </tr>
+  );
+
   return (
     <section style={CARD_STYLE} aria-label="Price forecast">
-      <header
-        style={{
-          padding: '24px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: '16px',
-        }}
+      {/* Pinned while the rows scroll: the title, notes, Hide forecast, sort
+          buttons and column headings stay just under the dashboard masthead
+          (--masthead-h). Only from md up, as with the store table. */}
+      <div
+        className="md:sticky z-20"
+        style={{ top: 'var(--masthead-h, 0px)', backgroundColor: SHEET }}
       >
-        <div style={{ maxWidth: '620px' }}>
-          <span
-            style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-          >
-            <h2
+        <header
+          style={{
+            padding: '24px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '16px',
+          }}
+        >
+          <div style={{ maxWidth: '620px' }}>
+            <span
+              style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+            >
+              <h2
+                style={{
+                  fontFamily: SERIF,
+                  fontWeight: 600,
+                  fontSize: '24px',
+                  color: INK,
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                Forecast for next collection
+              </h2>
+              <span
+                style={{
+                  fontFamily: INTER,
+                  fontWeight: 600,
+                  fontSize: '10px',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  color: INK_MUTED,
+                  backgroundColor: PAPER,
+                  padding: '2px 7px',
+                }}
+              >
+                Prototype
+              </span>
+            </span>
+            <p
               style={{
-                fontFamily: SERIF,
-                fontWeight: 600,
-                fontSize: '24px',
-                color: INK,
-                lineHeight: 1.2,
-                letterSpacing: '-0.01em',
+                fontFamily: INTER,
+                fontWeight: 400,
+                fontSize: '14px',
+                color: INK_MUTED,
+                lineHeight: 1.55,
+                marginTop: '6px',
               }}
             >
-              Forecast for next collection
-            </h2>
-            <span
+              Predicted basket cost when each store is next visited
+              {windowLabel ? ` (${windowLabel})` : ''}. Estimates, not guarantees.
+              {generatedLabel ? ` Generated ${generatedLabel}.` : ''}
+            </p>
+            <p
+              style={{
+                fontFamily: INTER,
+                fontWeight: 400,
+                fontSize: '13px',
+                color: INK_MUTED,
+                lineHeight: 1.55,
+                marginTop: '6px',
+              }}
+            >
+              Forecast totals use all tracked items and do not change with the filters above.
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-end',
+              gap: '10px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
               style={{
                 fontFamily: INTER,
                 fontWeight: 600,
-                fontSize: '10px',
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-                color: INK_MUTED,
-                backgroundColor: PAPER,
-                padding: '2px 7px',
+                fontSize: '13px',
+                // Dark red, matching Hide table.
+                color: PRICIER_DEEP,
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
               }}
             >
-              Prototype
-            </span>
-          </span>
-          <p
-            style={{
-              fontFamily: INTER,
-              fontWeight: 400,
-              fontSize: '14px',
-              color: INK_MUTED,
-              lineHeight: 1.55,
-              marginTop: '6px',
-            }}
-          >
-            Predicted basket cost when each store is next visited
-            {windowLabel ? ` (${windowLabel})` : ''}. Estimates, not guarantees.
-            {generatedLabel ? ` Generated ${generatedLabel}.` : ''}
-          </p>
-          <p
-            style={{
-              fontFamily: INTER,
-              fontWeight: 400,
-              fontSize: '13px',
-              color: INK_MUTED,
-              lineHeight: 1.55,
-              marginTop: '6px',
-            }}
-          >
-            Forecast totals use all tracked items and do not change with the filters above.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-end',
-            gap: '10px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            style={{
-              fontFamily: INTER,
-              fontWeight: 600,
-              fontSize: '13px',
-              color: INK_MUTED,
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-          >
-            Hide forecast
-          </button>
-          <div
-            role="group"
-            aria-label="Sort forecast"
-            style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <SortPill
-                key={option.key}
-                option={option}
-                active={sortKey === option.key}
-                onSelect={setSortKey}
-              />
-            ))}
+              Hide forecast
+            </button>
+            <div
+              role="group"
+              aria-label="Sort forecast"
+              style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}
+            >
+              {SORT_OPTIONS.map((option) => (
+                <SortPill
+                  key={option.key}
+                  option={option}
+                  active={sortKey === option.key}
+                  onSelect={setSortKey}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
-              <th scope="col" style={{ ...TH_STYLE, textAlign: 'left' }}>
-                Store
-              </th>
-              <th
-                scope="col"
-                className={HIDE_ON_MOBILE}
-                style={{ ...TH_STYLE, textAlign: 'right' }}
-              >
-                Last actual
-              </th>
-              <th scope="col" style={{ ...TH_STYLE, textAlign: 'right' }}>
-                Predicted next
-              </th>
-              <th scope="col" style={{ ...TH_STYLE, textAlign: 'right' }}>
-                Change
-              </th>
-            </tr>
-          </thead>
+        <table className="hidden md:table md:table-fixed" style={TABLE_STYLE}>
+          <thead>{headRow}</thead>
+        </table>
+      </div>
+
+      <div className="overflow-x-auto md:overflow-visible">
+        <table className="md:table-fixed" style={TABLE_STYLE}>
+          {/* Phones only: headings travel with the rows (nothing is pinned). */}
+          <thead className="md:hidden">{headRow}</thead>
           <tbody>
             {sortedStores.map((store) => (
               <StoreForecastRow key={store.store_name} store={store} />

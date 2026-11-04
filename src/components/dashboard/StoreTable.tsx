@@ -19,6 +19,7 @@ import {
   CHEAPER_BG,
   PRICIER,
   PRICIER_BG,
+  PRICIER_DEEP,
   FOCUS_RING,
 } from '../../theme/tokens';
 
@@ -62,13 +63,14 @@ const COLUMNS: ColumnDef[] = [
   { label: 'Store premium', align: 'right', hideOnMobile: false, width: '17%' },
 ];
 
-/** Dark red for the Hide table link (7.7:1 on the card). */
-const HIDE_RED = '#8F2D24';
-
+/**
+ * Fixed column widths (md:table-fixed) apply from md up, where the column
+ * headings sit in a separate pinned table. On phones the table lays out
+ * normally and scrolls sideways inside the card.
+ */
 const TABLE_STYLE: React.CSSProperties = {
   width: '100%',
   borderCollapse: 'collapse',
-  tableLayout: 'fixed',
 };
 
 /** Tailwind utility that collapses a cell on mobile and restores it at `md`. */
@@ -266,8 +268,7 @@ const TH_STYLE: React.CSSProperties = {
   color: INK_MUTED,
   textAlign: 'left',
   padding: '12px 24px',
-  // Headings may wrap so they fit the narrow columns on a phone.
-  whiteSpace: 'normal',
+  whiteSpace: 'nowrap',
 };
 
 const TD_TEXT_STYLE: React.CSSProperties = {
@@ -443,6 +444,25 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
     return <EntryButton onOpen={() => setOpen(true)} storeCount={stores.length} />;
   }
 
+  const headRow = (
+    <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
+      {COLUMNS.map((column) => (
+        <th
+          key={column.label}
+          scope="col"
+          className={column.hideOnMobile ? HIDE_ON_MOBILE : undefined}
+          style={{
+            ...TH_STYLE,
+            textAlign: column.align,
+            width: column.width,
+          }}
+        >
+          {column.label}
+        </th>
+      ))}
+    </tr>
+  );
+
   return (
     <section style={CARD_STYLE} aria-label="Store-level results">
       {/* Pinned while the rows scroll: the title, controls and column headings
@@ -507,7 +527,7 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
                 fontWeight: 600,
                 fontSize: '13px',
                 // Dark red, a deeper shade of the site's pricier red.
-              color: HIDE_RED,
+              color: PRICIER_DEEP,
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
@@ -538,35 +558,22 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
           </div>
         </header>
 
-        <table style={TABLE_STYLE}>
-          <thead>
-            <tr style={{ borderTop: `2px solid ${RULE_INK}`, borderBottom: `2px solid ${RULE_INK}` }}>
-              {COLUMNS.map((column) => (
-                <th
-                  key={column.label}
-                  scope="col"
-                  className={column.hideOnMobile ? HIDE_ON_MOBILE : undefined}
-                  style={{
-                    ...TH_STYLE,
-                    textAlign: column.align,
-                    width: column.width,
-                  }}
-                >
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
+        <table className="hidden md:table md:table-fixed" style={TABLE_STYLE}>
+          <thead>{headRow}</thead>
         </table>
       </div>
 
-      <table style={TABLE_STYLE}>
-        <tbody>
-          {sorted.map((store) => (
-            <StoreRow key={store.name} store={store} />
-          ))}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto md:overflow-visible">
+        <table className="md:table-fixed" style={TABLE_STYLE}>
+          {/* Phones only: headings travel with the rows (nothing is pinned). */}
+          <thead className="md:hidden">{headRow}</thead>
+          <tbody>
+            {sorted.map((store) => (
+              <StoreRow key={store.name} store={store} />
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <footer style={{ padding: '16px 24px 20px', borderTop: `1px solid ${RULE}` }}>
         <CoverageNote coverage={coverage} />
