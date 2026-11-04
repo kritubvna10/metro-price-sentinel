@@ -129,7 +129,8 @@ export default function HeroSection(): React.JSX.Element {
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:brightness-95"
                 style={{
                   backgroundColor: CHEAPER_BG,
-                  color: CHEAPER,
+                  // Red text (the site's pricier red) on the soft green chip.
+                  color: PRICIER,
                   border: `1px solid ${CHEAPER_BG}`,
                   fontFamily: SANS,
                   borderRadius: '0px',
