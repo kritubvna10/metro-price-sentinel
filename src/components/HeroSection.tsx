@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ChevronDown, Download } from 'lucide-react';
 import { usePriceData, storeChoicePremium, withTies, TRIPS_PER_YEAR } from '../hooks/usePriceData';
 import {
-  SHEET,
   INK,
   INK_MUTED,
   RULE,
@@ -157,17 +156,16 @@ export default function HeroSection(): React.JSX.Element {
             </motion.div>
           </div>
 
-          {/* Right: the headline stat, as a ruled front-page stat box. The big
-              number leads; the two stores and the arithmetic below show where it
-              comes from. Figures sit on soft tinted chips like the forecast
-              badges: red tint for the premium and the priciest store, green for
-              the cheapest. */}
+          {/* Right: the headline stat in a plain white rectangle, the same card
+              as the Store Choice Premium section. The big number leads; the two
+              stores and the arithmetic below show where it comes from. Figures
+              sit on soft tinted chips like the forecast badges: red tint for the
+              premium and the priciest store, green for the cheapest. */}
           <motion.figure
             {...rise(0.24)}
             style={{
-              backgroundColor: SHEET,
-              border: `1px solid ${RULE}`,
-              borderTop: `3px solid ${INK}`,
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E5E7EB',
               padding: '28px 28px 24px',
               margin: 0,
             }}
