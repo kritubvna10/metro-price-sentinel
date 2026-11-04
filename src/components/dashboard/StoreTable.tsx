@@ -175,17 +175,19 @@ function StoreFilter({
   const [focused, setFocused] = useState(false);
 
   return (
+    // One line, with the same padding, text size and border as the sort
+    // buttons beside it, so all four controls share one height.
     <label
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
+        alignItems: 'center',
+        gap: '8px',
         backgroundColor: PAPER,
         border: `1px solid ${focused ? INK : RULE}`,
         borderRadius: '0px',
-        padding: '8px 12px',
+        padding: '9px 16px',
         cursor: 'pointer',
-        minWidth: '200px',
+        minWidth: '220px',
         boxShadow: focused ? FOCUS_RING : 'none',
         transition: 'box-shadow 0.15s ease, border-color 0.15s ease',
       }}
@@ -193,14 +195,15 @@ function StoreFilter({
       <span
         style={{
           fontFamily: SANS,
-          fontSize: '12px',
+          fontSize: '13px',
+          lineHeight: 1,
           fontWeight: 600,
           color: INK_MUTED,
         }}
       >
         Store
       </span>
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1 }}>
         <select
           value={store}
           onChange={(e) => onStoreChange(e.target.value)}
@@ -214,11 +217,13 @@ function StoreFilter({
             outline: 'none',
             background: 'transparent',
             fontFamily: SANS,
-            fontSize: '14px',
+            fontSize: '13px',
+            lineHeight: 1,
             fontWeight: 600,
             color: INK,
             cursor: 'pointer',
             width: '100%',
+            padding: 0,
             paddingRight: '22px',
           }}
         >
@@ -229,7 +234,7 @@ function StoreFilter({
           ))}
         </select>
         <ChevronDown
-          size={16}
+          size={14}
           color={INK_MUTED}
           style={{ position: 'absolute', right: 0, pointerEvents: 'none' }}
         />
