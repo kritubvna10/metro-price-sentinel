@@ -54,6 +54,29 @@ function buildCityBest(stores: Store[]): CityBest[] {
 }
 
 /** Generates a short, data-driven insight line for the selected city. */
+/**
+ * A colour strip per city, like the community basket cards. The first seven
+ * are the persona colours in their order; the last three come from the same
+ * palette. Keyed by name so a city always keeps its colour.
+ */
+const CITY_COLOR: Record<string, string> = {
+  Burnaby: '#F97316',
+  Coquitlam: '#EF4444',
+  Delta: '#8B5CF6',
+  Langley: '#06B6D4',
+  'Maple Ridge': '#10B981',
+  'New Westminster': '#F59E0B',
+  'North Vancouver': '#64748B',
+  Richmond: '#3B82F6',
+  Surrey: '#EC4899',
+  Vancouver: '#84CC16',
+};
+
+/** A city's strip colour, or a neutral rule for a city not in the map. */
+function cityColor(name: string): string {
+  return CITY_COLOR[name] ?? RULE;
+}
+
 function insightFor(city: CityBest): string {
   if (city.storeCount === 1) {
     return city.percentMore === 0
@@ -119,7 +142,11 @@ export default function CityFinderSection(): React.JSX.Element {
                       style={{
                         fontFamily: "'Inter', sans-serif",
                         backgroundColor: isSelected ? INK : SHEET,
-                        borderColor: isSelected ? INK : RULE,
+                        // Colour strip along the top, like the basket cards. Each
+                        // side is set explicitly so selection never repaints it.
+                        borderStyle: 'solid',
+                        borderWidth: '4px 1px 1px',
+                        borderColor: `${cityColor(city.name)} ${isSelected ? INK : RULE} ${isSelected ? INK : RULE}`,
                         color: isSelected ? PAPER : INK,
                       }}
                     >
@@ -138,7 +165,12 @@ export default function CityFinderSection(): React.JSX.Element {
                     exit={{ opacity: 0, y: 10 }}
                     transition={{ duration: 0.3 }}
                     className="rounded-none border p-8"
-                    style={{ backgroundColor: SHEET, borderColor: RULE }}
+                    style={{
+                      backgroundColor: SHEET,
+                      borderStyle: 'solid',
+                      borderWidth: '4px 1px 1px',
+                      borderColor: `${cityColor(selected.name)} ${RULE} ${RULE}`,
+                    }}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                       <div>
