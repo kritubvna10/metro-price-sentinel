@@ -1,91 +1,206 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { usePriceData, formatPercentMore, type Store } from '../hooks/usePriceData';
+import { SHEET, PAPER, INK, INK_MUTED, RULE, CHEAPER, PRICIER } from '../theme/tokens';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
-const CHEAPEST_COLOR = '#16A34A'; // the reference store (0% more)
-const ABOVE_COLOR = '#DC2626'; // costs more than the cheapest
+
+/**
+ * Colour is used sparingly so it means something: every bar is a quiet warm
+ * grey (3.4:1 on the sheet, above the 3:1 minimum for chart marks), only the
+ * priciest store is red, and the cheapest store is a green dot at the baseline.
+ * Text stays in ink; the coloured mark beside it carries the meaning.
+ */
+const BAR_GREY = '#8C8579';
+
+/** Horizontal room kept at the end of each bar for its value label. */
+const LABEL_SPACE = 64;
+const BAR_HEIGHT = 14;
+const ROW_HEIGHT = 36;
+
+/**
+ * Name column width, shared by the axis row and every data row. On phones the
+ * name sits above its bar so the bars get the full width.
+ */
+const ROW_GRID = 'grid grid-cols-1 sm:grid-cols-[176px_1fr] gap-x-3';
 
 interface RowDatum {
   name: string;
   percentMore: number;
+  basketCost: number;
 }
 
-/** One ranked row: a bar growing from the left, longer the pricier the store. */
+/** Position along the plot as a CSS length, leaving LABEL_SPACE at the right. */
+function along(fraction: number): string {
+  return `calc((100% - ${LABEL_SPACE}px) * ${fraction})`;
+}
+
+/** Rounds the largest gap up to a clean axis end with 3 to 5 even ticks. */
+function niceScale(max: number): { axisMax: number; ticks: number[] } {
+  const step = max <= 10 ? 2 : max <= 25 ? 5 : 10;
+  const axisMax = Math.max(step, Math.ceil(max / step) * step);
+  const ticks: number[] = [];
+  for (let t = 0; t <= axisMax; t += step) ticks.push(t);
+  return { axisMax, ticks };
+}
+
+/** Hairline gridlines and the 0% baseline, drawn behind the bar in each row. */
+function Grid({ ticks, axisMax }: { ticks: number[]; axisMax: number }): React.JSX.Element {
+  return (
+    <>
+      {ticks.map((t) => (
+        <span
+          key={t}
+          aria-hidden
+          // On phones the name row breaks the lines up, so only the baseline stays.
+          className={`absolute top-0 bottom-0 ${t === 0 ? '' : 'hidden sm:block'}`}
+          style={{
+            left: along(t / axisMax),
+            width: '1px',
+            backgroundColor: t === 0 ? INK : RULE,
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
+/** One ranked row: store name, a bar from the 0% baseline, its value at the tip. */
 function PremiumRow({
   datum,
-  maxPercent,
+  axisMax,
+  ticks,
+  isPriciest,
   index,
   inView,
 }: {
   datum: RowDatum;
-  maxPercent: number;
+  axisMax: number;
+  ticks: number[];
+  isPriciest: boolean;
   index: number;
   inView: boolean;
 }): React.JSX.Element {
   const [hovered, setHovered] = useState(false);
   // Only the cheapest store itself (exactly 0%) earns the label; ties at 0 all do.
   const isCheapest = datum.percentMore === 0;
-  const color = isCheapest ? CHEAPEST_COLOR : ABOVE_COLOR;
-  const widthPct = maxPercent > 0 ? (datum.percentMore / maxPercent) * 100 : 0;
+  const fraction = datum.percentMore / axisMax;
+  const value = isCheapest ? 'cheapest' : formatPercentMore(datum.percentMore);
+  const emphasis = isPriciest || isCheapest || hovered;
 
   return (
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="flex items-center gap-3"
+      className={ROW_GRID}
       style={{
-        padding: '6px 8px',
-        backgroundColor: hovered ? '#F9FAFB' : 'transparent',
+        minHeight: `${ROW_HEIGHT}px`,
+        backgroundColor: hovered ? PAPER : 'transparent',
         transition: 'background-color 0.12s ease',
       }}
     >
       <span
-        className="shrink-0 text-right w-[136px] sm:w-[168px]"
+        className="self-center text-left sm:text-right pt-2 sm:py-1"
         style={{
-          lineHeight: 1.25,
-          overflowWrap: 'anywhere',
           fontFamily: INTER,
           fontSize: '13px',
-          fontWeight: hovered ? 700 : 500,
-          color: '#374151',
+          lineHeight: 1.3,
+          fontWeight: hovered || isPriciest ? 600 : 400,
+          color: INK,
         }}
         title={datum.name}
       >
         {datum.name}
       </span>
 
-      <div className="relative flex-1" style={{ height: '28px' }}>
-        {/* Left edge marks the cheapest store — the 0% reference. */}
-        <div
-          className="absolute top-0 bottom-0"
-          style={{ left: '0', width: '1px', backgroundColor: '#D1D5DB' }}
-        />
-        <motion.div
-          initial={{ width: 0 }}
-          animate={inView ? { width: `${widthPct}%` } : { width: 0 }}
-          transition={{ duration: 0.8, delay: index * 0.06, ease: 'easeOut' }}
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: 0,
-            transform: 'translateY(-50%)',
-            height: '64%',
-            minWidth: isCheapest ? '2px' : undefined,
-            backgroundColor: color,
-            opacity: hovered ? 1 : 0.9,
-          }}
-        />
-      </div>
+      <div className="relative" style={{ minHeight: '28px' }}>
+        <Grid ticks={ticks} axisMax={axisMax} />
 
-      <span
-        className="shrink-0 tabular-nums text-right"
-        style={{ width: '68px', fontFamily: DM_MONO, fontSize: '13px', fontWeight: 600, color }}
-      >
-        {isCheapest ? 'cheapest' : formatPercentMore(datum.percentMore)}
-      </span>
+        {isCheapest ? (
+          <span
+            aria-hidden
+            className="absolute"
+            style={{
+              left: '-4px',
+              top: 'calc(50% - 5px)',
+              width: '10px',
+              height: '10px',
+              borderRadius: '9999px',
+              backgroundColor: CHEAPER,
+              boxShadow: `0 0 0 2px ${SHEET}`,
+            }}
+          />
+        ) : (
+          <motion.span
+            aria-hidden
+            className="absolute"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: inView ? 1 : 0 }}
+            transition={{ duration: 0.7, delay: index * 0.04, ease: 'easeOut' }}
+            style={{
+              left: '1px',
+              top: `calc(50% - ${BAR_HEIGHT / 2}px)`,
+              height: `${BAR_HEIGHT}px`,
+              width: `calc(${along(fraction)} - 1px)`,
+              transformOrigin: 'left center',
+              // Square at the baseline, a small rounded data end.
+              borderRadius: '0 4px 4px 0',
+              backgroundColor: isPriciest ? PRICIER : BAR_GREY,
+            }}
+          />
+        )}
+
+        <span
+          className="absolute whitespace-nowrap tabular-nums"
+          style={{
+            left: `calc(${along(fraction)} + ${isCheapest ? 12 : 8}px)`,
+            top: 'calc(50% - 9px)',
+            lineHeight: '18px',
+            fontFamily: DM_MONO,
+            fontSize: '12px',
+            fontWeight: emphasis ? 600 : 400,
+            color: emphasis ? INK : INK_MUTED,
+            // Same colour as the row behind it, so gridlines pass behind the text.
+            backgroundColor: hovered ? PAPER : SHEET,
+            padding: '0 3px',
+          }}
+        >
+          {value}
+          {hovered && (
+            <span style={{ color: INK_MUTED, fontWeight: 400 }}>
+              {' '}· ${datum.basketCost.toFixed(2)}
+            </span>
+          )}
+        </span>
+      </div>
     </div>
+  );
+}
+
+/** Legend entry: a small mark in the series colour beside ink text. */
+function LegendItem({
+  mark,
+  label,
+}: {
+  mark: React.ReactNode;
+  label: string;
+}): React.JSX.Element {
+  return (
+    <span className="inline-flex items-center gap-2">
+      {mark}
+      <span style={{ fontFamily: INTER, fontSize: '13px', color: INK_MUTED }}>{label}</span>
+    </span>
+  );
+}
+
+/** Legend mark shaped like a short bar. */
+function BarSwatch({ color }: { color: string }): React.JSX.Element {
+  return (
+    <span
+      aria-hidden
+      style={{ width: '14px', height: '10px', borderRadius: '0 3px 3px 0', backgroundColor: color }}
+    />
   );
 }
 
@@ -110,9 +225,14 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
   // Most expensive first, so the question "which charge more?" is answered top-down.
   const data: RowDatum[] = stores
     .filter((store) => store.basketCost > 0)
-    .map((store) => ({ name: store.name, percentMore: store.percentMore }))
+    .map((store) => ({
+      name: store.name,
+      percentMore: store.percentMore,
+      basketCost: store.basketCost,
+    }))
     .sort((a, b) => b.percentMore - a.percentMore);
-  const maxPercent = Math.max(...data.map((d) => d.percentMore), 1);
+  const maxPercent = Math.max(...data.map((d) => d.percentMore), 0);
+  const { axisMax, ticks } = niceScale(maxPercent);
 
   return (
     <section id="stores" className="py-24">
@@ -123,31 +243,45 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6 }}
         >
-          <h2
-            className="text-3xl font-bold mb-3"
-            style={{ fontFamily: INTER, color: '#111827' }}
-          >
+          <h2 className="text-3xl font-bold mb-3" style={{ fontFamily: INTER, color: INK }}>
             Which stores charge more?
           </h2>
-          <p className="mb-10" style={{ fontFamily: INTER, color: '#6B7280' }}>
+          <p className="mb-10" style={{ fontFamily: INTER, color: INK_MUTED }}>
             Each bar is a store&rsquo;s basket price measured against the cheapest
             store in the network. Longer bars cost more; the cheapest store is the
             0% reference.
           </p>
 
-          <div ref={ref} className="bg-white border p-6" style={{ borderColor: '#E5E7EB' }}>
-            {/* Header aligned to the row layout, with the reference marker at the left. */}
-            <div className="flex items-center gap-3" style={{ marginBottom: '8px' }}>
-              <span className="shrink-0 w-[136px] sm:w-[168px]" />
-              <div className="relative flex-1" style={{ height: '16px' }}>
-                <span
-                  className="absolute whitespace-nowrap"
-                  style={{ left: '0', fontFamily: DM_MONO, fontSize: '11px', color: '#6B7280' }}
-                >
-                  cheapest store
-                </span>
+          <div
+            ref={ref}
+            className="border p-4 sm:p-6"
+            style={{ backgroundColor: SHEET, borderColor: RULE }}
+          >
+            {/* Scale: percent above the cheapest store, aligned to the gridlines. */}
+            <div className={ROW_GRID} style={{ marginBottom: '6px' }}>
+              <span
+                className="hidden sm:inline text-right self-end"
+                style={{ fontFamily: INTER, fontSize: '11px', color: INK_MUTED }}
+              >
+                Above cheapest
+              </span>
+              <div className="relative" style={{ height: '18px' }}>
+                {ticks.map((t) => (
+                  <span
+                    key={t}
+                    className="absolute bottom-0 tabular-nums"
+                    style={{
+                      left: along(t / axisMax),
+                      transform: t === 0 ? 'none' : 'translateX(-50%)',
+                      fontFamily: DM_MONO,
+                      fontSize: '11px',
+                      color: INK_MUTED,
+                    }}
+                  >
+                    {t}%
+                  </span>
+                ))}
               </div>
-              <span style={{ width: '68px' }} className="shrink-0" />
             </div>
 
             <div className="flex flex-col">
@@ -155,30 +289,35 @@ function StorePremiumBody({ stores }: { stores: Store[] }): React.JSX.Element {
                 <PremiumRow
                   key={datum.name}
                   datum={datum}
-                  maxPercent={maxPercent}
+                  axisMax={axisMax}
+                  ticks={ticks}
+                  isPriciest={maxPercent > 0 && datum.percentMore === maxPercent}
                   index={index}
                   inView={inView}
                 />
               ))}
             </div>
 
-            {/* Legend */}
             <div
-              className="flex flex-wrap gap-5"
-              style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #EEF2F7' }}
+              className="flex flex-wrap gap-x-6 gap-y-2"
+              style={{ marginTop: '18px', paddingTop: '14px', borderTop: `1px solid ${RULE}` }}
             >
-              <span className="inline-flex items-center gap-2">
-                <span style={{ width: '12px', height: '12px', backgroundColor: CHEAPEST_COLOR }} />
-                <span style={{ fontFamily: INTER, fontSize: '13px', color: '#4B5563' }}>
-                  Cheapest store (0%)
-                </span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span style={{ width: '12px', height: '12px', backgroundColor: ABOVE_COLOR }} />
-                <span style={{ fontFamily: INTER, fontSize: '13px', color: '#4B5563' }}>
-                  Costs more than the cheapest
-                </span>
-              </span>
+              <LegendItem mark={<BarSwatch color={PRICIER} />} label="Priciest store" />
+              <LegendItem mark={<BarSwatch color={BAR_GREY} />} label="Costs more than the cheapest" />
+              <LegendItem
+                mark={
+                  <span
+                    aria-hidden
+                    style={{
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '9999px',
+                      backgroundColor: CHEAPER,
+                    }}
+                  />
+                }
+                label="Cheapest store (0%)"
+              />
             </div>
           </div>
         </motion.div>
