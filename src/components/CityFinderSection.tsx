@@ -7,6 +7,17 @@ import {
   withTies,
   type Store,
 } from '../hooks/usePriceData';
+import {
+  PAPER,
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  CHEAPER,
+  CHEAPER_BG,
+  PRICIER,
+  PRICIER_BG,
+} from '../theme/tokens';
 
 /** Best-value store for a city, derived live from the master price CSV. */
 interface CityBest {
@@ -78,17 +89,17 @@ export default function CityFinderSection(): React.JSX.Element {
         >
           <h2
             className="text-3xl font-bold mb-3"
-            style={{ fontFamily: "'Inter', sans-serif", color: '#111827' }}
+            style={{ fontFamily: "'Inter', sans-serif", color: INK }}
           >
             Find the best value store near you
           </h2>
-          <p className="mb-8" style={{ fontFamily: "'Inter', sans-serif", color: '#6B7280' }}>
+          <p className="mb-8" style={{ fontFamily: "'Inter', sans-serif", color: INK_MUTED }}>
             Select your city to see the best-value store and a quick insight. Updated
             automatically from the latest collected prices.
           </p>
 
           {loading ? (
-            <p style={{ fontFamily: "'DM Mono', monospace", color: '#9CA3AF' }}>
+            <p style={{ fontFamily: "'DM Mono', monospace", color: INK_MUTED }}>
               Loading latest prices…
             </p>
           ) : (
@@ -99,13 +110,17 @@ export default function CityFinderSection(): React.JSX.Element {
                   return (
                     <button
                       key={city.name}
+                      type="button"
+                      aria-pressed={isSelected}
                       onClick={() => handleSelect(city.name)}
                       className="px-4 py-3 rounded-none font-medium text-sm transition-all duration-200 text-left border"
+                      // Selection is not a price signal, so it uses ink rather than
+                      // green or red (those stay reserved for cheaper and pricier).
                       style={{
                         fontFamily: "'Inter', sans-serif",
-                        backgroundColor: isSelected ? '#F97316' : '#FFFFFF',
-                        borderColor: isSelected ? '#F97316' : '#E5E7EB',
-                        color: isSelected ? '#FFFFFF' : '#374151',
+                        backgroundColor: isSelected ? INK : SHEET,
+                        borderColor: isSelected ? INK : RULE,
+                        color: isSelected ? PAPER : INK,
                       }}
                     >
                       {city.name}
@@ -122,24 +137,24 @@ export default function CityFinderSection(): React.JSX.Element {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
                     transition={{ duration: 0.3 }}
-                    className="rounded-none bg-white border p-8 shadow-sm"
-                    style={{ borderColor: '#E5E7EB' }}
+                    className="rounded-none border p-8"
+                    style={{ backgroundColor: SHEET, borderColor: RULE }}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                       <div>
                         <h3
                           className="text-2xl font-bold mb-1"
-                          style={{ fontFamily: "'Inter', sans-serif", color: '#111827' }}
+                          style={{ fontFamily: "'Inter', sans-serif", color: INK }}
                         >
                           {selected.name}
                         </h3>
-                        <p className="text-sm mb-3" style={{ color: '#6B7280' }}>
+                        <p className="text-sm mb-3" style={{ color: INK_MUTED }}>
                           Best Value Store:{' '}
-                          <span className="font-semibold" style={{ color: '#F97316' }}>
+                          <span className="font-semibold" style={{ color: INK }}>
                             {selected.bestStore}
                           </span>
                         </p>
-                        <p style={{ fontFamily: "'Inter', sans-serif", color: '#374151' }}>
+                        <p style={{ fontFamily: "'Inter', sans-serif", color: INK_MUTED }}>
                           {insightFor(selected)}
                         </p>
                       </div>
@@ -148,8 +163,8 @@ export default function CityFinderSection(): React.JSX.Element {
                         className="inline-flex items-center px-4 py-2 rounded-none text-sm font-bold shrink-0 self-start"
                         style={{
                           fontFamily: "'DM Mono', monospace",
-                          backgroundColor: selected.percentMore === 0 ? '#DCFCE7' : '#FEE2E2',
-                          color: selected.percentMore === 0 ? '#16A34A' : '#DC2626',
+                          backgroundColor: selected.percentMore === 0 ? CHEAPER_BG : PRICIER_BG,
+                          color: selected.percentMore === 0 ? CHEAPER : PRICIER,
                         }}
                       >
                         {selected.percentMore === 0
