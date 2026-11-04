@@ -2,8 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { usePriceData, storeChoicePremium, TRIPS_PER_YEAR } from '../hooks/usePriceData';
-import { PAPER, SHEET, INK, INK_MUTED, RULE, SERIF, SANS, MONO } from '../theme/tokens';
+import { usePriceData, storeChoicePremium, withTies, TRIPS_PER_YEAR } from '../hooks/usePriceData';
+import {
+  PAPER,
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  CHEAPER,
+  PRICIER,
+  SERIF,
+  SANS,
+  MONO,
+} from '../theme/tokens';
 
 /** Tracks the OS "reduce motion" setting so we can skip the count-up + entrances. */
 function usePrefersReducedMotion(): boolean {
@@ -48,7 +59,8 @@ function useCountUp(target: number, duration: number, start: boolean): number {
 
 export default function HeroSection(): React.JSX.Element {
   const { stores, storeCount } = usePriceData('All');
-  const { annual } = storeChoicePremium(stores);
+  const { annual, perTrip, cheapest, priciest, cheapestTies, priciestTies } =
+    storeChoicePremium(stores);
   const reduced = usePrefersReducedMotion();
   const animated = useCountUp(annual, 1.5, !reduced);
   const count = reduced ? annual : animated;
@@ -65,7 +77,7 @@ export default function HeroSection(): React.JSX.Element {
 
   return (
     <section
-      className="min-h-screen flex flex-col justify-center pt-14 relative"
+      className="min-h-screen flex flex-col justify-center pt-14 pb-24 relative"
     >
       <div className="max-w-5xl mx-auto px-6 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-14 lg:items-center">
@@ -133,14 +145,16 @@ export default function HeroSection(): React.JSX.Element {
             </motion.div>
           </div>
 
-          {/* Right: the headline stat, as a ruled front-page stat box. */}
+          {/* Right: the headline stat, as a ruled front-page stat box. The big
+              number leads; the two stores and the arithmetic below show where it
+              comes from. Only the number wears colour (the pricier signal). */}
           <motion.figure
             {...rise(0.24)}
             style={{
               backgroundColor: SHEET,
               border: `1px solid ${RULE}`,
               borderTop: `3px solid ${INK}`,
-              padding: '28px',
+              padding: '28px 28px 24px',
               margin: 0,
             }}
           >
@@ -156,31 +170,110 @@ export default function HeroSection(): React.JSX.Element {
             >
               The store-choice premium
             </figcaption>
-            <div
-              className="tabular-nums"
-              style={{
-                fontFamily: MONO,
-                fontWeight: 500,
-                fontSize: 'clamp(52px, 8vw, 76px)',
-                color: INK,
-                lineHeight: 1.05,
-                marginTop: '10px',
-              }}
-            >
-              ${count.toLocaleString()}
+
+            <div className="flex flex-wrap items-baseline gap-x-3" style={{ marginTop: '12px' }}>
+              <span
+                className="tabular-nums"
+                style={{
+                  fontFamily: MONO,
+                  fontWeight: 500,
+                  fontSize: 'clamp(52px, 8vw, 72px)',
+                  color: PRICIER,
+                  lineHeight: 1,
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                ${Math.round(count).toLocaleString()}
+              </span>
+              <span style={{ fontFamily: SANS, fontSize: '15px', color: INK_MUTED }}>
+                per year
+              </span>
             </div>
+
             <p
               style={{
                 fontFamily: SANS,
                 fontSize: '15px',
-                color: INK_MUTED,
-                lineHeight: 1.55,
-                marginTop: '8px',
+                color: INK,
+                lineHeight: 1.5,
+                marginTop: '12px',
+                maxWidth: '34ch',
               }}
             >
-              a year ({TRIPS_PER_YEAR} trips), paid by a household that shops at the
-              priciest store instead of the cheapest, for the very same basket.
+              Extra a household pays for the same basket at the priciest store instead
+              of the cheapest.
             </p>
+
+            {cheapest && priciest && (
+              <dl
+                style={{
+                  marginTop: '20px',
+                  borderTop: `1px solid ${RULE}`,
+                }}
+              >
+                {[
+                  {
+                    role: 'Priciest',
+                    name: withTies(priciest.name, priciestTies),
+                    cost: priciest.basketCost,
+                    color: PRICIER,
+                  },
+                  {
+                    role: 'Cheapest',
+                    name: withTies(cheapest.name, cheapestTies),
+                    cost: cheapest.basketCost,
+                    color: CHEAPER,
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.role}
+                    className="grid items-baseline gap-x-3"
+                    style={{
+                      gridTemplateColumns: '10px 1fr auto',
+                      padding: '10px 0',
+                      borderBottom: `1px solid ${RULE}`,
+                    }}
+                  >
+                    <span
+                      aria-hidden
+                      style={{
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '9999px',
+                        backgroundColor: row.color,
+                        // Sit beside the first line even when the name wraps.
+                        alignSelf: 'start',
+                        marginTop: '6px',
+                      }}
+                    />
+                    <dt style={{ fontFamily: SANS, fontSize: '14px', color: INK, lineHeight: 1.35 }}>
+                      <span style={{ color: INK_MUTED }}>{row.role}: </span>
+                      {row.name}
+                    </dt>
+                    <dd
+                      className="tabular-nums"
+                      style={{ fontFamily: MONO, fontSize: '14px', color: INK, margin: 0 }}
+                    >
+                      ${row.cost.toFixed(2)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {perTrip > 0 && (
+              <p
+                className="tabular-nums"
+                style={{
+                  fontFamily: MONO,
+                  fontSize: '12px',
+                  color: INK_MUTED,
+                  marginTop: '12px',
+                }}
+              >
+                ${perTrip.toFixed(2)} more per trip × {TRIPS_PER_YEAR} trips a year
+              </p>
+            )}
           </motion.figure>
         </div>
       </div>
