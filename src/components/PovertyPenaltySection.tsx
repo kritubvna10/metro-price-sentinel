@@ -1,9 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { usePriceData, storeChoicePremium, withTies, type Store } from '../hooks/usePriceData';
+import {
+  usePriceData,
+  storeChoicePremium,
+  withTies,
+  TRIPS_PER_YEAR,
+  type Store,
+} from '../hooks/usePriceData';
+import {
+  PAPER,
+  SHEET,
+  INK,
+  INK_MUTED,
+  RULE,
+  CHEAPER,
+  CHEAPER_BG,
+  PRICIER,
+  PRICIER_BG,
+} from '../theme/tokens';
 
 const INTER = "'Inter', sans-serif";
 const DM_MONO = "'DM Mono', monospace";
+
+/** Small uppercase label above a block, the same as the hero's stat box. */
+const EYEBROW: React.CSSProperties = {
+  fontFamily: INTER,
+  fontWeight: 700,
+  fontSize: '11px',
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
+  color: INK_MUTED,
+};
 
 /** Counts up to `target` once `active` becomes true (used on scroll-into-view). */
 function useCountUp(target: number, duration: number, active: boolean): number {
@@ -34,6 +61,7 @@ function BasketBar({
   cost,
   axisMax,
   color,
+  tint,
   inView,
   delay,
 }: {
@@ -41,6 +69,7 @@ function BasketBar({
   cost: number;
   axisMax: number;
   color: string;
+  tint: string;
   inView: boolean;
   delay: number;
 }): React.JSX.Element {
@@ -48,20 +77,33 @@ function BasketBar({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span style={{ fontFamily: INTER, fontSize: '14px', fontWeight: 600, color: '#111827' }}>
+      <div className="flex items-center justify-between gap-3">
+        <span style={{ fontFamily: INTER, fontSize: '14px', color: INK, lineHeight: 1.35 }}>
           {label}
         </span>
-        <span style={{ fontFamily: DM_MONO, fontSize: '14px', fontWeight: 600, color }}>
+        {/* Value on a soft tinted chip, like the forecast badges. */}
+        <span
+          className="tabular-nums"
+          style={{
+            fontFamily: DM_MONO,
+            fontSize: '14px',
+            fontWeight: 500,
+            color,
+            backgroundColor: tint,
+            padding: '5px 10px',
+            whiteSpace: 'nowrap',
+          }}
+        >
           ${cost.toFixed(2)}
         </span>
       </div>
-      <div style={{ height: '20px', backgroundColor: '#EEF2F7', width: '100%' }}>
+      <div style={{ height: '10px', backgroundColor: PAPER, width: '100%' }}>
         <motion.div
           initial={{ width: 0 }}
           animate={inView ? { width: `${widthPct}%` } : { width: 0 }}
           transition={{ duration: 0.9, delay, ease: 'easeOut' }}
-          style={{ height: '100%', backgroundColor: color }}
+          // Square at the baseline, a small rounded data end.
+          style={{ height: '100%', backgroundColor: color, borderRadius: '0 4px 4px 0' }}
         />
       </div>
     </div>
@@ -115,23 +157,35 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
         >
           <h2
             className="text-3xl font-bold"
-            style={{ fontFamily: INTER, color: '#111827' }}
+            style={{ fontFamily: INTER, color: INK }}
           >
             The Store Choice Premium
           </h2>
           <p
             className="text-base leading-relaxed"
-            style={{ fontFamily: INTER, color: '#6B7280' }}
+            style={{ fontFamily: INTER, color: INK_MUTED }}
           >
             The same basket costs different amounts depending on where you shop.
             A household buying at {withTies(priciest.name, priciestTies)} pays{' '}
-            <strong style={{ color: '#111827' }}>${gap.toFixed(2)}</strong> more
+            <strong
+              className="tabular-nums"
+              style={{
+                fontFamily: DM_MONO,
+                fontWeight: 500,
+                color: PRICIER,
+                backgroundColor: PRICIER_BG,
+                padding: '1px 6px',
+              }}
+            >
+              ${gap.toFixed(2)}
+            </strong>{' '}
+            more
             per trip than one buying at {withTies(cheapest.name, cheapestTies)} &mdash; for identical
             groceries. Where you shop is a hidden tax.
           </p>
           <p
             className="text-sm leading-relaxed"
-            style={{ fontFamily: INTER, color: '#9CA3AF' }}
+            style={{ fontFamily: INTER, color: INK_MUTED }}
           >
             Bulk-vs-small &ldquo;poverty penalty&rdquo; analysis is future work,
             pending structured package-size data across all stores. The figure
@@ -144,15 +198,23 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
           initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="bg-white border p-8 flex flex-col gap-6"
-          style={{ borderColor: '#E5E7EB' }}
+          className="flex flex-col gap-6"
+          style={{
+            backgroundColor: SHEET,
+            border: `1px solid ${RULE}`,
+            borderTop: `3px solid ${INK}`,
+            padding: '28px 28px 24px',
+          }}
         >
+          <span style={EYEBROW}>Same basket, cost per trip</span>
+
           <div className="flex flex-col gap-5">
             <BasketBar
               label={`${withTies(cheapest.name, cheapestTies)} (${cheapest.city})`}
               cost={cheapest.basketCost}
               axisMax={priciest.basketCost}
-              color="#16A34A"
+              color={CHEAPER}
+              tint={CHEAPER_BG}
               inView={inView}
               delay={0.15}
             />
@@ -160,7 +222,8 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
               label={`${withTies(priciest.name, priciestTies)} (${priciest.city})`}
               cost={priciest.basketCost}
               axisMax={priciest.basketCost}
-              color="#DC2626"
+              color={PRICIER}
+              tint={PRICIER_BG}
               inView={inView}
               delay={0.35}
             />
@@ -171,27 +234,37 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : {}}
             transition={{ duration: 0.5, delay: 0.9 }}
-            className="flex items-center justify-between gap-4 p-5"
-            style={{ backgroundColor: '#FEF2F2', borderLeft: '3px solid #DC2626' }}
+            className="flex flex-col"
+            style={{ borderTop: `1px solid ${RULE}`, paddingTop: '20px' }}
           >
-            <div className="flex flex-col">
-              <span style={{ fontFamily: INTER, fontSize: '13px', color: '#6B7280' }}>
-                You pay this much more for the same basket
-              </span>
+            <span style={{ fontFamily: INTER, fontSize: '14px', color: INK }}>
+              You pay this much more for the same basket
+            </span>
+            <div className="flex flex-wrap items-baseline gap-x-3" style={{ marginTop: '10px' }}>
               <span
                 className="tabular-nums"
-                style={{ fontFamily: DM_MONO, fontSize: '34px', fontWeight: 700, color: '#DC2626', lineHeight: 1.1 }}
+                style={{
+                  fontFamily: DM_MONO,
+                  fontSize: 'clamp(34px, 5vw, 44px)',
+                  fontWeight: 500,
+                  color: PRICIER,
+                  backgroundColor: PRICIER_BG,
+                  padding: '4px 12px',
+                  lineHeight: 1,
+                  letterSpacing: '-0.02em',
+                }}
               >
                 +${penalty.toFixed(2)}
               </span>
+              <span style={{ fontFamily: INTER, fontSize: '15px', color: INK_MUTED }}>
+                per trip
+              </span>
             </div>
             <span
-              className="text-center px-3 py-2"
-              style={{ fontFamily: DM_MONO, fontSize: '14px', fontWeight: 700, color: '#FFFFFF', backgroundColor: '#DC2626' }}
+              className="tabular-nums"
+              style={{ fontFamily: DM_MONO, fontSize: '12px', color: INK_MUTED, marginTop: '14px' }}
             >
-              ${Math.round(annualGap).toLocaleString()}
-              <br />
-              per year
+              ${Math.round(annualGap).toLocaleString()} a year over {TRIPS_PER_YEAR} trips
             </span>
           </motion.div>
         </motion.div>
