@@ -193,9 +193,8 @@ export default function HeroSection(): React.JSX.Element {
                   fontFamily: MONO,
                   fontWeight: 500,
                   fontSize: 'clamp(42px, 6vw, 56px)',
+                  // Plain red figure, no chip behind it.
                   color: PRICIER,
-                  backgroundColor: PRICIER_BG,
-                  padding: '4px 12px',
                   lineHeight: 1,
                   letterSpacing: '-0.02em',
                 }}
