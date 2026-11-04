@@ -165,20 +165,35 @@ export default function HeroSection(): React.JSX.Element {
             </motion.div>
           </div>
 
-          {/* Right: the headline stat in a faded red rectangle. The big number
+          {/* Right: the headline stat on a faded red wash. The big number
               leads; the two stores and the arithmetic below show where it comes
               from. Figures are plain coloured text: red for the premium and the
               priciest store, green for the cheapest. */}
           <motion.figure
             {...rise(0.24)}
+            className="relative isolate"
             style={{
-              // Faded red, the pricier tint.
-              backgroundColor: PRICIER_BG,
-              border: `1px solid ${PRICIER_BG}`,
-              padding: '14px 24px 12px',
+              padding: '18px 28px 16px',
               margin: 0,
             }}
           >
+            {/* A faded red wash with soft edges instead of a box. */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10"
+              style={{
+                // All faded red; only the edges fade out.
+                background: PRICIER_BG,
+                maskImage:
+                  'linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), ' +
+                  'linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), ' +
+                  'linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent)',
+                maskComposite: 'intersect',
+                WebkitMaskComposite: 'source-in',
+              }}
+            />
             <figcaption
               className="uppercase"
               style={{
