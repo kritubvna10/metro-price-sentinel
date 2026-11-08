@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Table2 } from 'lucide-react';
 import {
   formatPercentMore,
   type BasketCoverage,
+  type LeftOutItem,
   type Store,
 } from '../../hooks/usePriceData';
 import {
@@ -28,6 +29,10 @@ export interface StoreTableProps {
   stores: Store[];
   /** Which items each selected community compares, and which it leaves out. */
   coverage: BasketCoverage[];
+  /** True for the 'All' basket: costs are all community baskets combined. */
+  isAll: boolean;
+  /** Community baskets in the data, for the "all 7 baskets combined" label. */
+  basketCount: number;
 }
 
 type SortKey = 'best' | 'expensive' | 'alpha';
@@ -323,14 +328,28 @@ const NOTE_STYLE: React.CSSProperties = {
   lineHeight: 1.6,
 };
 
-/** One community's line: "7 of 10 items compared. Left out because ...". */
+/** "Napa Cabbage (priced at 20 of 22 stores)", or the exclusion reason. */
+function leftOutLabel(item: LeftOutItem, storeTotal: number): string {
+  return item.excludedReason
+    ? `${item.product} (${item.excludedReason})`
+    : `${item.product} (priced at ${item.pricedAt} of ${storeTotal} stores)`;
+}
+
+function leftOutList(c: BasketCoverage): string {
+  return c.leftOut.map((item) => leftOutLabel(item, c.storeTotal)).join(', ');
+}
+
+/** One community's line: "7 of 10 items compared. Left out: ...". */
 function coverageText(c: BasketCoverage): string {
   if (c.compared === 0) return 'Not enough shared items to compare.';
   const count = `${c.compared} of ${c.total} items compared.`;
-  return c.leftOut.length === 0
-    ? count
-    : `${count} Left out because not every store has a price: ${c.leftOut.join(', ')}.`;
+  return c.leftOut.length === 0 ? count : `${count} Left out: ${leftOutList(c)}.`;
 }
+
+/** Shown under the table: what "comparable" means for these totals. */
+const COMPARABLE_NOTE =
+  'Brands and pack sizes can differ by store. Items priced per kg are counted as 1 kg. ' +
+  'Prices include sale prices on the day of collection.';
 
 /**
  * Explains which items the totals above are built on. Every store is summed
@@ -351,14 +370,14 @@ function CoverageNote({ coverage }: { coverage: BasketCoverage[] }): React.JSX.E
     <div style={NOTE_STYLE}>
       <p>
         {compared} of {total} items compared.
-        {withGaps.length > 0 && ' Left out because not every store has a price:'}
+        {withGaps.length > 0 && ' Left out:'}
       </p>
       {withGaps.length > 0 && (
         <ul style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
           {withGaps.map((c) => (
             <li key={c.persona}>
               <span style={{ fontWeight: 600, color: INK }}>{c.persona}:</span>{' '}
-              {c.compared === 0 ? 'Not enough shared items to compare.' : c.leftOut.join(', ')}
+              {c.compared === 0 ? 'Not enough shared items to compare.' : leftOutList(c)}
             </li>
           ))}
         </ul>
@@ -414,7 +433,12 @@ function EntryButton({
   );
 }
 
-export default function StoreTable({ stores, coverage }: StoreTableProps): React.JSX.Element {
+export default function StoreTable({
+  stores,
+  coverage,
+  isAll,
+  basketCount,
+}: StoreTableProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>('best');
 
@@ -507,6 +531,7 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
               }}
             >
               Sort and compare stores in this analysis.
+              {isAll && ` Basket cost is all ${basketCount} baskets combined.`}
             </p>
           </div>
 
@@ -577,6 +602,7 @@ export default function StoreTable({ stores, coverage }: StoreTableProps): React
 
       <footer style={{ padding: '16px 24px 20px', borderTop: `1px solid ${RULE}` }}>
         <CoverageNote coverage={coverage} />
+        <p style={{ ...NOTE_STYLE, marginTop: '10px' }}>{COMPARABLE_NOTE}</p>
       </footer>
     </section>
   );

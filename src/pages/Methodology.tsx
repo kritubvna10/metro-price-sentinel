@@ -99,7 +99,7 @@ export default function Methodology(): React.JSX.Element {
           <ul style={LIST_STYLE}>
             <li>
               Grocery prices at <span style={FIGURE_STYLE}>{stores}</span> stores in Metro
-              Vancouver, collected in weekly rotating batches.
+              Vancouver. Each store is revisited about every two weeks.
             </li>
             <li>Only small pack sizes are used.</li>
             <li>
@@ -136,6 +136,11 @@ export default function Methodology(): React.JSX.Element {
               Yearly figures = per trip gap × <span style={FIGURE_STYLE}>{TRIPS_PER_YEAR}</span>{' '}
               trips (one trip every two weeks). This is an assumption, not a measured number.
             </li>
+            <li>
+              Brands and pack sizes can differ by store. Items priced per kg are counted as 1 kg.
+              Prices include sale prices on the day of collection.
+            </li>
+            <li>Stores of the same chain often have the same or very similar prices.</li>
           </ul>
         </section>
 
@@ -143,7 +148,7 @@ export default function Methodology(): React.JSX.Element {
           <h2 style={HEADING_STYLE}>Sources</h2>
           <ul style={LIST_STYLE}>
             <li>
-              Prices come from store websites and in store checks collected by the project.
+              Prices were collected by the project from the stores&rsquo; own websites.
             </li>
             <li>
               Code and data are on{' '}

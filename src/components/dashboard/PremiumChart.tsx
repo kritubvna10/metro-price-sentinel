@@ -17,6 +17,10 @@ import {
 export interface PremiumChartProps {
   /** Stores to plot, as aggregated from the master price CSV. */
   stores: Store[];
+  /** True for the 'All' basket, which shows percentages only (no per trip or yearly gap). */
+  isAll: boolean;
+  /** Community baskets in the data, for the "all 7 baskets combined" label. */
+  basketCount: number;
 }
 
 /** Ruled sheet — a printed price ruler, not a floating shadowed card. */
@@ -49,7 +53,13 @@ interface RulerModel {
   priciestTies: number;
 }
 
+/** Totals and per trip gaps, to the cent, e.g. "$206.65". */
 function money(n: number): string {
+  return `$${n.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** Interior ruler ticks and yearly figures, in whole dollars, e.g. "$220". */
+function wholeMoney(n: number): string {
   return `$${Math.round(n).toLocaleString('en-CA')}`;
 }
 
@@ -119,12 +129,15 @@ function EndLabel({
   place,
   name,
   cost,
+  suffix,
   color,
   align,
 }: {
   place: string;
   name: string;
   cost: number;
+  /** "per trip", or "all 7 baskets combined" for the 'All' basket. */
+  suffix: string;
   color: string;
   align: 'left' | 'right';
 }): React.JSX.Element {
@@ -146,13 +159,17 @@ function EndLabel({
         {name}
       </span>
       <span style={{ fontFamily: MONO, fontSize: '13px', fontWeight: 500, color }}>
-        {money(cost)} per trip
+        {money(cost)} {suffix}
       </span>
     </span>
   );
 }
 
-export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.Element {
+export default function PremiumChart({
+  stores,
+  isAll,
+  basketCount,
+}: PremiumChartProps): React.JSX.Element {
   const isMobile = useIsMobile();
   const model = useMemo(() => buildModel(stores), [stores]);
   const [hover, setHover] = useState<number | null>(null);
@@ -172,11 +189,18 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
   const priciestName = withTies(priciest.name, priciestTies);
   const gap = max - min;
   const yearly = gap * TRIPS_PER_YEAR;
+  const combined = `all ${basketCount} baskets combined`;
+  const costSuffix = isAll ? combined : 'per trip';
+  // Read inside a sentence ("is 39% more"), so without the leading plus sign.
+  const gapPercent = formatPercentMore(min > 0 ? (gap / min) * 100 : 0).replace(/^\+/, '');
 
-  const summary =
-    `${marks.length} stores placed by the cost of the same basket per trip. ` +
-    `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
-    `about ${money(gap)} more per trip (${money(yearly)} per year over ${TRIPS_PER_YEAR} trips).`;
+  const summary = isAll
+    ? `${marks.length} stores placed by the cost of a comparable basket, ${combined}. ` +
+      `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
+      `${gapPercent} more than the cheapest.`
+    : `${marks.length} stores placed by the cost of a comparable basket per trip. ` +
+      `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
+      `${money(gap)} more per trip (${wholeMoney(yearly)} per year over ${TRIPS_PER_YEAR} trips).`;
 
   return (
     <section style={CARD_STYLE}>
@@ -204,15 +228,29 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
             maxWidth: '620px',
           }}
         >
-          Each mark is one store, placed by what the same basket costs there — cheapest
+          Each mark is one store, placed by what a comparable basket costs there, cheapest
           at the left, priciest at the right. Hover a mark to name the store.
         </p>
       </header>
 
       {/* End-of-ruler callouts: cheapest (left) and priciest (right). */}
       <div className="flex items-start justify-between" style={{ marginBottom: '10px' }}>
-        <EndLabel place="Cheapest" name={cheapestName} cost={min} color={CHEAPER} align="left" />
-        <EndLabel place="Priciest" name={priciestName} cost={max} color={PRICIER} align="right" />
+        <EndLabel
+          place="Cheapest"
+          name={cheapestName}
+          cost={min}
+          suffix={costSuffix}
+          color={CHEAPER}
+          align="left"
+        />
+        <EndLabel
+          place="Priciest"
+          name={priciestName}
+          cost={max}
+          suffix={costSuffix}
+          color={PRICIER}
+          align="right"
+        />
       </div>
 
       {/* The ruler itself. role=img + summary; the table below is the data table. */}
@@ -290,7 +328,11 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
                 pointerEvents: 'none',
               }}
             >
-              {marks[hover].name} · <span style={{ fontFamily: MONO }}>{money(marks[hover].cost)} per trip</span>
+              {marks[hover].name} ·{' '}
+              <span style={{ fontFamily: MONO }}>
+                {money(marks[hover].cost)}
+                {isAll ? '' : ' per trip'}
+              </span>
               {marks[hover].percentMore > 0 && (
                 <span style={{ fontFamily: MONO, color: '#E8A99C' }}>
                   {' '}
@@ -329,7 +371,7 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
                   color: INK_MUTED,
                 }}
               >
-                {money(v)}
+                {wholeMoney(v)}
               </span>
             ))}
           <span
@@ -355,15 +397,25 @@ export default function PremiumChart({ stores }: PremiumChartProps): React.JSX.E
           borderTop: `1px solid ${RULE}`,
         }}
       >
-        <p style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED, lineHeight: 1.6 }}>
-          The priciest basket costs{' '}
-          <span style={{ fontFamily: MONO, fontWeight: 600, color: PRICIER }}>
-            {money(gap)} per trip
-          </span>{' '}
-          more than the cheapest. That is about{' '}
-          <span style={{ fontFamily: MONO, fontWeight: 600, color: INK }}>{money(yearly)}</span> per
-          year ({TRIPS_PER_YEAR} trips) on the same groceries.
-        </p>
+        {isAll ? (
+          <p style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED, lineHeight: 1.6 }}>
+            The priciest total ({combined}) is{' '}
+            <span style={{ fontFamily: MONO, fontWeight: 600, color: PRICIER }}>
+              {gapPercent}
+            </span>{' '}
+            more than the cheapest. Pick a community to see per trip and yearly dollar figures.
+          </p>
+        ) : (
+          <p style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED, lineHeight: 1.6 }}>
+            The priciest basket costs{' '}
+            <span style={{ fontFamily: MONO, fontWeight: 600, color: PRICIER }}>
+              {money(gap)} per trip
+            </span>{' '}
+            more than the cheapest. That is about{' '}
+            <span style={{ fontFamily: MONO, fontWeight: 600, color: INK }}>{wholeMoney(yearly)}</span>{' '}
+            per year ({TRIPS_PER_YEAR} trips) for a comparable basket.
+          </p>
+        )}
       </footer>
     </section>
   );

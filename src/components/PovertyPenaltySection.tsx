@@ -86,17 +86,20 @@ export default function PovertyPenaltySection(): React.JSX.Element | null {
  * exist then, or the bars and count-up never start.
  */
 function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null {
+  const { basketCount } = usePriceData('All');
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-120px' });
   const {
     cheapest,
     priciest,
     perTrip: gap,
-    annual: annualGap,
     cheapestTies,
     priciestTies,
   } = storeChoicePremium(stores);
-  const penalty = useCountUp(gap, 1.2, inView);
+  // The 'All' basket shows percentages only, as a whole percent.
+  const percentMore =
+    cheapest && cheapest.basketCost > 0 ? Math.round((gap / cheapest.basketCost) * 100) : 0;
+  const penalty = useCountUp(percentMore, 1.2, inView);
 
   if (!cheapest || !priciest) return null;
 
@@ -123,11 +126,10 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
             className="text-base leading-relaxed"
             style={{ fontFamily: INTER, color: '#6B7280' }}
           >
-            The same basket costs different amounts depending on where you shop.
+            A comparable basket costs different amounts depending on where you shop.
             A household buying at {withTies(priciest.name, priciestTies)} pays{' '}
-            <strong style={{ color: '#111827' }}>${gap.toFixed(2)}</strong> more
-            per trip than one buying at {withTies(cheapest.name, cheapestTies)} &mdash; for identical
-            groceries. Where you shop is a hidden tax.
+            <strong style={{ color: '#111827' }}>{percentMore}% more</strong> than one
+            buying at {withTies(cheapest.name, cheapestTies)}.
           </p>
           <p
             className="text-sm leading-relaxed"
@@ -148,6 +150,9 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
           style={{ borderColor: '#E5E7EB' }}
         >
           <div className="flex flex-col gap-5">
+            <p style={{ fontFamily: INTER, fontSize: '13px', color: '#6B7280' }}>
+              Basket totals, all {basketCount} community baskets combined
+            </p>
             <BasketBar
               label={`${withTies(cheapest.name, cheapestTies)} (${cheapest.city})`}
               cost={cheapest.basketCost}
@@ -176,23 +181,15 @@ function PenaltyBody({ stores }: { stores: Store[] }): React.JSX.Element | null 
           >
             <div className="flex flex-col">
               <span style={{ fontFamily: INTER, fontSize: '13px', color: '#6B7280' }}>
-                You pay this much more for the same basket
+                The priciest store charges this much more for a comparable basket
               </span>
               <span
                 className="tabular-nums"
                 style={{ fontFamily: DM_MONO, fontSize: '34px', fontWeight: 700, color: '#DC2626', lineHeight: 1.1 }}
               >
-                +${penalty.toFixed(2)}
+                +{Math.round(penalty)}%
               </span>
             </div>
-            <span
-              className="text-center px-3 py-2"
-              style={{ fontFamily: DM_MONO, fontSize: '14px', fontWeight: 700, color: '#FFFFFF', backgroundColor: '#DC2626' }}
-            >
-              ${Math.round(annualGap).toLocaleString()}
-              <br />
-              per year
-            </span>
           </motion.div>
         </motion.div>
       </div>

@@ -50,9 +50,9 @@ export default function FindingSection(): React.JSX.Element | null {
               {withTies(storeLabel(priciest.name, priciest.city), priciestTies)}{' '}
               pays{' '}
               <span style={{ color: PRICIER }}>
-                {percentMore}% more (${perTrip.toFixed(2)} per trip)
+                {percentMore}% more
               </span>{' '}
-              for the same basket than one shopping at{' '}
+              for a comparable basket than one shopping at{' '}
               {withTies(storeLabel(cheapest.name, cheapest.city), cheapestTies)}.
             </p>
           </blockquote>

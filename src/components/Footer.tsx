@@ -72,7 +72,7 @@ export default function Footer(): React.JSX.Element {
               Data sources:
             </p>
             <p className="text-sm" style={{ fontFamily: SANS, color: PAPER_60 }}>
-              Store prices: Direct collection via scraping
+              Prices were collected by the project from the stores&rsquo; own websites.
             </p>
           </div>
         </div>

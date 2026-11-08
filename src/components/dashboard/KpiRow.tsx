@@ -23,6 +23,13 @@ export interface KpiRowProps {
   stores: Store[];
   /** Lowest basket cost across the data — the comparison reference point. */
   cheapestCost: number;
+  /**
+   * True when the 'All' basket is selected. 'All' shows percentages only, so
+   * the yearly figure waits for a single community.
+   */
+  isAll: boolean;
+  /** Community baskets in the data, for the "all 7 baskets combined" label. */
+  basketCount: number;
 }
 
 const INTER = SANS;
@@ -35,6 +42,8 @@ interface KpiValues {
   bestValueStore: string;
   /** Largest percentage any store sits above the cheapest one. */
   maxPercentMore: number;
+  /** Gap between the most and least expensive baskets, in dollars per trip. */
+  perTripGap: number;
   /** Per trip gap between the most and least expensive baskets, times the trips in a year. */
   yearlyImpact: number;
 }
@@ -57,6 +66,7 @@ function computeKpis(stores: Store[], cheapestCost: number): KpiValues {
     cheapestCost,
     bestValueStore: withTies(bestValue.name, tiesWith(stores, bestValue)),
     maxPercentMore,
+    perTripGap: highestBasketCost - cheapestCost,
     yearlyImpact: Math.round((highestBasketCost - cheapestCost) * TRIPS_PER_YEAR),
   };
 }
@@ -101,9 +111,9 @@ function premiumColor(pct: number): string {
   return pct > 5 ? PRICIER : INK;
 }
 
-/** Formats a whole-dollar basket cost, e.g. "$142". */
+/** Formats a basket cost to the cent, e.g. "$206.65". */
 function formatCost(amount: number): string {
-  return `$${Math.round(amount).toLocaleString('en-CA')}`;
+  return `$${amount.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /** Formats a signed dollar amount, e.g. "+$2,184". */
@@ -143,11 +153,17 @@ function AnimatedValue({
   );
 }
 
-export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX.Element {
+export default function KpiRow({
+  stores,
+  cheapestCost,
+  isAll,
+  basketCount,
+}: KpiRowProps): React.JSX.Element {
   const {
     cheapestCost: cheapest,
     bestValueStore,
     maxPercentMore,
+    perTripGap,
     yearlyImpact,
   } = useMemo(() => computeKpis(stores, cheapestCost), [stores, cheapestCost]);
 
@@ -178,11 +194,13 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
             {formatCost(cheapest)}
           </AnimatedValue>
           <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED, whiteSpace: 'nowrap' }}>
-            per trip
+            {isAll ? `all ${basketCount} baskets combined` : 'per trip'}
           </span>
         </div>
         <p style={DESCRIPTION_STYLE}>
-          Cost of the selected household basket at the cheapest store in view.
+          {isAll
+            ? `Cost of all ${basketCount} baskets combined at the cheapest store in view.`
+            : 'Cost of the selected household basket at the cheapest store in view.'}
         </p>
       </article>
 
@@ -229,26 +247,48 @@ export default function KpiRow({ stores, cheapestCost }: KpiRowProps): React.JSX
       {/* Card 4 — Estimated yearly impact */}
       <article style={CELL_STYLE}>
         <span style={LABEL_STYLE}>Estimated yearly impact</span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '6px' }}>
-          <AnimatedValue
-            animationKey={formatDollars(yearlyImpact)}
+        {isAll ? (
+          <p
             style={{
-              fontFamily: DM_MONO,
-              fontSize: '36px',
+              fontFamily: INTER,
+              fontSize: '18px',
               fontWeight: 600,
-              color: yearlyHue,
-              lineHeight: 1,
+              color: INK,
+              lineHeight: 1.3,
             }}
           >
-            {formatDollars(yearlyImpact)}
-          </AnimatedValue>
-          <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED, whiteSpace: 'nowrap' }}>
-            per year ({TRIPS_PER_YEAR} trips)
-          </span>
-        </div>
+            Pick a community to see a yearly figure
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '6px' }}>
+            <AnimatedValue
+              animationKey={formatDollars(yearlyImpact)}
+              style={{
+                fontFamily: DM_MONO,
+                fontSize: '36px',
+                fontWeight: 600,
+                color: yearlyHue,
+                lineHeight: 1,
+              }}
+            >
+              {formatDollars(yearlyImpact)}
+            </AnimatedValue>
+            <span style={{ fontFamily: DM_MONO, fontSize: '13px', color: INK_MUTED, whiteSpace: 'nowrap' }}>
+              per year ({TRIPS_PER_YEAR} trips)
+            </span>
+          </div>
+        )}
         <p style={DESCRIPTION_STYLE}>
-          Per trip gap between the most and least expensive baskets in view, times{' '}
-          {TRIPS_PER_YEAR} trips (one every two weeks).
+          {isAll ? (
+            <>Yearly figure = per trip gap times {TRIPS_PER_YEAR} trips (one every two weeks).</>
+          ) : (
+            <>
+              Per trip gap of{' '}
+              <span style={{ fontFamily: DM_MONO, color: INK }}>{formatCost(perTripGap)}</span>{' '}
+              between the most and least expensive baskets in view, times {TRIPS_PER_YEAR} trips
+              (one every two weeks).
+            </>
+          )}
         </p>
       </article>
       </div>

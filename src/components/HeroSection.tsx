@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronDown, Download } from 'lucide-react';
-import { usePriceData, storeChoicePremium, withTies, TRIPS_PER_YEAR } from '../hooks/usePriceData';
+import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
 import {
   INK,
   INK_MUTED,
@@ -64,12 +64,18 @@ function useCountUp(target: number, duration: number, start: boolean): number {
 }
 
 export default function HeroSection(): React.JSX.Element {
-  const { stores, storeCount } = usePriceData('All');
-  const { annual, perTrip, cheapest, priciest, cheapestTies, priciestTies } =
+  const { stores, storeCount, basketCount } = usePriceData('All');
+  const { perTrip, cheapest, priciest, cheapestTies, priciestTies } =
     storeChoicePremium(stores);
+  // The 'All' basket shows percentages only: how much more the priciest
+  // store charges than the cheapest, as a whole percent.
+  const percentMore =
+    cheapest && cheapest.basketCost > 0
+      ? Math.round((perTrip / cheapest.basketCost) * 100)
+      : 0;
   const reduced = usePrefersReducedMotion();
-  const animated = useCountUp(annual, 1.5, !reduced);
-  const count = reduced ? annual : animated;
+  const animated = useCountUp(percentMore, 1.5, !reduced);
+  const count = reduced ? percentMore : animated;
   const navigate = useNavigate();
 
   const rise = (delay: number) =>
@@ -121,7 +127,7 @@ export default function HeroSection(): React.JSX.Element {
               className="text-lg"
               style={{ fontFamily: SANS, color: INK_MUTED, maxWidth: '460px', lineHeight: 1.6 }}
             >
-              The same basket of food, priced at{' '}
+              A comparable basket of food, priced at{' '}
               {storeCount > 0 ? `${storeCount} stores` : 'stores'} across the region, and
               the gap between the cheapest and the rest.
             </motion.p>
@@ -220,10 +226,7 @@ export default function HeroSection(): React.JSX.Element {
                   letterSpacing: '-0.02em',
                 }}
               >
-                ${Math.round(count).toLocaleString()}
-              </span>
-              <span style={{ fontFamily: SANS, fontSize: '15px', color: BOX_MUTED }}>
-                per year
+                {Math.round(count)}%
               </span>
             </div>
 
@@ -237,8 +240,7 @@ export default function HeroSection(): React.JSX.Element {
                 maxWidth: 'none',
               }}
             >
-              Extra a household pays for the same basket at the priciest store instead
-              of the cheapest.
+              more for a comparable basket at the priciest store than at the cheapest.
             </p>
 
             {cheapest && priciest && (
@@ -294,17 +296,16 @@ export default function HeroSection(): React.JSX.Element {
               </dl>
             )}
 
-            {perTrip > 0 && (
+            {cheapest && priciest && (
               <p
-                className="tabular-nums"
                 style={{
-                  fontFamily: MONO,
+                  fontFamily: SANS,
                   fontSize: '12px',
                   color: BOX_MUTED,
                   marginTop: '6px',
                 }}
               >
-                ${perTrip.toFixed(2)} more per trip × {TRIPS_PER_YEAR} trips a year
+                Totals are all {basketCount} community baskets combined.
               </p>
             )}
           </motion.figure>

@@ -25,8 +25,19 @@ export interface BasketCoverage {
   compared: number;
   /** All items in the basket's latest small-pack snapshots. */
   total: number;
-  /** Product names left out because at least one store has no price for them. */
-  leftOut: string[];
+  /** Items left out: not priced at every store, or on the exclusion list. */
+  leftOut: LeftOutItem[];
+  /** Stores in the comparison, for "priced at N of {storeTotal} stores". */
+  storeTotal: number;
+}
+
+/** One item a community basket could not compare across every store. */
+export interface LeftOutItem {
+  product: string;
+  /** Stores with a price for this item in their latest snapshot. */
+  pricedAt: number;
+  /** Set when the item is excluded on purpose (see EXCLUDED_ITEMS). */
+  excludedReason: string | null;
 }
 
 export interface PriceData {
@@ -41,7 +52,7 @@ export interface PriceData {
   dateRangeLabel: string;
   /** Distinct stores present in the file (basket-independent). */
   storeCount: number;
-  /** Rows with a numeric `price_cad` above 0 (basket-independent). */
+  /** Rows with `available` TRUE and `price_cad` above 0 (basket-independent). */
   observationCount: number;
   /** Distinct store × collection_date snapshots in the file (basket-independent). */
   snapshotCount: number;
@@ -102,11 +113,22 @@ const CITY_BY_STORE: Record<string, string> = {
   'Save-On-Foods Maple Ridge': 'Maple Ridge',
   'Save-On-Foods New Westminster': 'New Westminster',
   'Superstore Guildford Surrey': 'Surrey',
-  'Superstore Lougheed Burnaby': 'Burnaby',
+  // Store name in the data says Burnaby; rename in the pipeline later.
+  'Superstore Lougheed Burnaby': 'Coquitlam',
   'Superstore Richmond': 'Richmond',
   'Walmart Langley': 'Langley',
   'Walmart Surrey': 'Surrey',
   'Walmart Surrey Downtown': 'Surrey',
+};
+
+/**
+ * Items kept out of every comparison, keyed by persona + product, with the
+ * reason shown in the left out note.
+ * Excluded until the data uses one unit. Can return when fixed.
+ */
+const EXCLUDED_ITEMS: Record<string, string> = {
+  // Priced per kg at 16 stores and "each" at 6, so totals would mix units.
+  'Filipino|Eggplant': 'priced in different units',
 };
 
 /** Looks up a store's city; unknown stores fall back to 'Other' with a warning. */
@@ -203,8 +225,8 @@ export function buildStores(
   }
 
   const storePrices = Array.from(centsByStore.values());
-  const pricedEverywhere = (key: string): boolean =>
-    storePrices.length > 0 && storePrices.every((prices) => prices.has(key));
+  const pricedAt = (key: string): number =>
+    storePrices.filter((prices) => prices.has(key)).length;
 
   // Kept items and coverage for each community in the selection.
   const personas = Array.from(productsByPersona.keys())
@@ -215,17 +237,24 @@ export function buildStores(
     const products = Array.from(productsByPersona.get(p) ?? []).sort((a, b) =>
       a.localeCompare(b),
     );
-    const leftOut: string[] = [];
+    const missing: LeftOutItem[] = [];
+    const excluded: LeftOutItem[] = [];
     for (const product of products) {
       const key = `${p}|${product}`;
-      if (pricedEverywhere(key)) keptKeys.push(key);
-      else leftOut.push(product);
+      const count = pricedAt(key);
+      const reason = EXCLUDED_ITEMS[key] ?? null;
+      if (reason) excluded.push({ product, pricedAt: count, excludedReason: reason });
+      else if (storePrices.length > 0 && count === storePrices.length) keptKeys.push(key);
+      else missing.push({ product, pricedAt: count, excludedReason: null });
     }
+    // Excluded items are listed after the ones some stores do not price.
+    const leftOut = [...missing, ...excluded];
     return {
       persona: p,
       compared: products.length - leftOut.length,
       total: products.length,
       leftOut,
+      storeTotal: storePrices.length,
     };
   });
 
@@ -477,7 +506,7 @@ export function usePriceData(selectedBasket: string = 'All'): PriceData {
       const name = row.store_name?.trim();
       const date = row.collection_date?.trim();
       const persona = row.persona?.trim();
-      if (Number(row.price_cad?.trim()) > 0) priced += 1;
+      if (hasPrice(row)) priced += 1;
       if (name) storeNames.add(name);
       if (persona) baskets.add(persona);
       if (name && date) snapshots.add(`${name} ${date}`);

@@ -154,7 +154,9 @@ export default function Dashboard(): React.JSX.Element {
   // so it is resolved from the URL up front and fed into usePriceData. Its
   // option list (BASKET_OPTIONS) is static, so it needs no loaded data.
   const basket = labelFromSlug(searchParams.get('basket'), BASKET_OPTIONS);
-  const { stores: allStores, coverage, loading, error } = usePriceData(basket);
+  const { stores: allStores, coverage, loading, error, basketCount } = usePriceData(basket);
+  // 'All' shows percentages only; dollar gaps wait for a single community.
+  const isAll = basket === 'All';
   // With no item priced at every store there is nothing fair to compare.
   const noSharedItems = coverage.length > 0 && coverage.every((c) => c.compared === 0);
 
@@ -347,11 +349,16 @@ export default function Dashboard(): React.JSX.Element {
         ) : (
           <>
             <div className="mt-6">
-              <KpiRow stores={viewStores} cheapestCost={cheapestInView} />
+              <KpiRow
+                stores={viewStores}
+                cheapestCost={cheapestInView}
+                isAll={isAll}
+                basketCount={basketCount}
+              />
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr] lg:items-stretch">
-              <PremiumChart stores={viewStores} />
+              <PremiumChart stores={viewStores} isAll={isAll} basketCount={basketCount} />
               <ContextPanel />
             </div>
 
@@ -360,7 +367,12 @@ export default function Dashboard(): React.JSX.Element {
             </div>
 
             <div className="mt-6 pb-16">
-              <StoreTable stores={viewStores} coverage={coverage} />
+              <StoreTable
+                stores={viewStores}
+                coverage={coverage}
+                isAll={isAll}
+                basketCount={basketCount}
+              />
             </div>
           </>
         )}
