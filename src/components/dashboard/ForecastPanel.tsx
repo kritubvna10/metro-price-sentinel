@@ -499,7 +499,8 @@ function HonestyNote(): React.JSX.Element {
         model&rsquo;s average miss was about 41% smaller than a plain typical price
         for each product, and about 3% smaller than assuming the price stays the
         same as last visit. The gain over last visit can change with the test
-        period, so treat it as small. It&rsquo;s a research prototype, so treat
+        period, so treat it as small. About half of prices do not change between
+        visits. It&rsquo;s a research prototype, so treat
         these as signals worth watching, not sure things.
       </p>
     </div>
