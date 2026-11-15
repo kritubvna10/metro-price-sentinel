@@ -31,7 +31,7 @@ export default function Footer(): React.JSX.Element {
               Price Sentinel
             </p>
             <p className="text-sm" style={{ fontFamily: SANS, color: PAPER_60 }}>
-              Independent civic data — Metro Vancouver
+              Independent civic data, Metro Vancouver
             </p>
             <p className="text-sm" style={{ fontFamily: MONO, color: PAPER_45 }}>
               {trackedLabel}
@@ -84,8 +84,8 @@ export default function Footer(): React.JSX.Element {
           className="text-xs max-w-2xl mx-auto px-6 leading-relaxed"
           style={{ fontFamily: MONO, color: PAPER_45 }}
         >
-          Independent civic data. Prices collected directly from store websites; some are
-          approximate. Not affiliated with any retailer.
+          Independent civic data. Some prices are approximate. Not affiliated with any
+          retailer.
         </p>
       </div>
     </footer>

@@ -81,7 +81,7 @@ export default function MethodologyFooter(): React.JSX.Element {
   const summary =
     loading || observationCount === 0
       ? 'Prices were collected from Metro Vancouver stores'
-      : `Prices were collected from ${storeCount} Metro Vancouver stores over ${dateRangeLabel} — ${observationCount.toLocaleString()} price observations across ${snapshotCount} store snapshots and ${basketCount} community baskets`;
+      : `Prices were collected from ${storeCount} Metro Vancouver stores over ${dateRangeLabel}, with ${observationCount.toLocaleString()} price observations across ${snapshotCount} store snapshots and ${basketCount} community baskets`;
 
   return (
     <footer
@@ -101,8 +101,8 @@ export default function MethodologyFooter(): React.JSX.Element {
 
         <p style={BODY_STYLE}>
           {summary}. Store Premium shows how much more a store&rsquo;s basket
-          costs than the cheapest store in view for the selected basket &mdash;
-          the cheapest store is the 0% reference point.
+          costs than the cheapest store in view for the selected basket.
+          The cheapest store is the 0% reference point.
         </p>
 
         <p style={{ ...BODY_STYLE, marginTop: '16px' }}>

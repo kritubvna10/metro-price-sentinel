@@ -494,8 +494,8 @@ function HonestyNote(): React.JSX.Element {
       >
         <strong style={{ color: INK }}>How to read this.</strong> Think of
         these as smart estimates, not promises. We check each store about every
-        two weeks, so each number is our best guess for the next visit
-        &mdash; not a price for any single day. On the 13 October test, the
+        two weeks, so each number is our best guess for the next visit,
+        not a price for any single day. On the 13 October test, the
         model&rsquo;s average miss was about 41% smaller than a plain typical price
         for each product, and about 3% smaller than assuming the price stays the
         same as last visit. The gain over last visit can change with the test

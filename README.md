@@ -149,10 +149,10 @@ That's all. With automatic deploy enabled (see [Deploy](#deploy-to-github-pages)
 - **7 culturally specific baskets**: South Asian, Chinese, Filipino, Korean, European, Indigenous, Others.
 - **22 stores** across Vancouver, Burnaby, Surrey, Richmond, Coquitlam, Langley, Delta, North Vancouver, New Westminster, and Maple Ridge.
 - **3 chain tiers** — discount (No Frills, FreshCo/CHALO!), mid-tier (Superstore, Save-On-Foods), mass (Walmart).
-- **Price observations** collected May–October 2026, updated weekly. The live site shows the current counts.
+- **Price observations** collected May–October 2026. Each store is revisited about every two weeks. The live site shows the current counts.
 - **2 package sizes** (small + bulk) per product, recorded for the planned poverty-penalty analysis.
 
-> **Bulk-vs-small "poverty penalty" analysis is future work**, pending structured package-size data across all stores. The figure above is the store-to-store price gap computed directly from the master CSV, not a small-vs-bulk penalty.
+> **Bulk-vs-small "poverty penalty" analysis is future work**, pending structured package-size data across all stores.
 
 The `/dashboard` route provides the interactive store comparison; the home page sections explain the methodology, community baskets, and the research decisions behind each one.
 
@@ -162,4 +162,4 @@ The `/dashboard` route provides the interactive store comparison; the home page 
 
 **Kritubvna Sharma** — kritubvnabhattarai10@gmail.com
 
-_Data collected from store websites. Some prices approximate. Data: May–October 2026, updated weekly._
+_Data collected from store websites. Some prices approximate. Data: May–October 2026. Each store is revisited about every two weeks._

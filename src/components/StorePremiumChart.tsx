@@ -8,7 +8,7 @@ const DM_MONO = "'DM Mono', monospace";
 
 /**
  * Colour is used sparingly so it means something: every bar is a quiet warm
- * grey (3.4:1 on the sheet, above the 3:1 minimum for chart marks), only the
+ * grey (3.2:1 on the sheet, above the 3:1 minimum for chart marks), only the
  * priciest store is red, and the cheapest store is a green dot at the baseline.
  * Text stays in ink; the coloured mark beside it carries the meaning.
  */

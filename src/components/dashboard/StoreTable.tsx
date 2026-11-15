@@ -117,7 +117,7 @@ interface ChipStyle {
  */
 function premiumChip(percentMore: number): ChipStyle {
   if (percentMore <= 0) {
-    return { background: CHEAPER_BG, color: CHEAPER, label: '0% — cheapest' };
+    return { background: CHEAPER_BG, color: CHEAPER, label: '0%, cheapest' };
   }
 
   const label = formatPercentMore(percentMore);
