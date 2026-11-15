@@ -81,6 +81,22 @@ const CSV_URL = `${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`;
 export const TRIPS_PER_YEAR = 26;
 
 /**
+ * A single community basket needs at least this many shared items before a
+ * yearly figure is shown. Below it, the per trip gap and percentage still show.
+ */
+export const MIN_ITEMS_FOR_YEARLY = 4;
+
+/** True when a single community basket is too small for a yearly figure. */
+export function tooFewForYearly(isAll: boolean, itemCount: number): boolean {
+  return !isAll && itemCount < MIN_ITEMS_FOR_YEARLY;
+}
+
+/** Note shown in place of the yearly figure for a small basket. */
+export function fewItemsNote(itemCount: number): string {
+  return `Based on only ${itemCount} ${itemCount === 1 ? 'item' : 'items'}, so no yearly estimate is shown.`;
+}
+
+/**
  * Maps the slug values emitted by the basket dropdown / URL (e.g. `south-asian`)
  * to the exact persona display strings used in the CSV's `persona` column. The
  * filter compares against display strings, so a raw slug would match no rows.

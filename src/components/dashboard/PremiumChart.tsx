@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
-import { formatPercentMore, withTies, TRIPS_PER_YEAR, type Store } from '../../hooks/usePriceData';
+import {
+  formatPercentMore,
+  withTies,
+  TRIPS_PER_YEAR,
+  tooFewForYearly,
+  fewItemsNote,
+  type Store,
+} from '../../hooks/usePriceData';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   SHEET,
@@ -194,13 +201,21 @@ export default function PremiumChart({
   // Read inside a sentence ("is 39% more"), so without the leading plus sign.
   const gapPercent = formatPercentMore(min > 0 ? (gap / min) * 100 : 0).replace(/^\+/, '');
 
+  // Kept item count is the same for every store in view.
+  const itemCount = stores[0]?.itemCount ?? 0;
+  const fewItems = tooFewForYearly(isAll, itemCount);
+
   const summary = isAll
     ? `${marks.length} stores placed by the cost of a comparable basket, ${combined}. ` +
       `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
       `${gapPercent} more than the cheapest.`
-    : `${marks.length} stores placed by the cost of a comparable basket per trip. ` +
-      `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
-      `${money(gap)} more per trip (${wholeMoney(yearly)} per year over ${TRIPS_PER_YEAR} trips).`;
+    : fewItems
+      ? `${marks.length} stores placed by the cost of a comparable basket per trip. ` +
+        `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
+        `${money(gap)} more per trip (${gapPercent} more). ${fewItemsNote(itemCount)}`
+      : `${marks.length} stores placed by the cost of a comparable basket per trip. ` +
+        `The cheapest is ${cheapestName} at ${money(min)}. The priciest is ${priciestName} at ${money(max)}, ` +
+        `${money(gap)} more per trip (${wholeMoney(yearly)} per year over ${TRIPS_PER_YEAR} trips).`;
 
   return (
     <section style={CARD_STYLE}>
@@ -404,6 +419,16 @@ export default function PremiumChart({
               {gapPercent}
             </span>{' '}
             more than the cheapest. Pick a community to see per trip and yearly dollar figures.
+          </p>
+        ) : fewItems ? (
+          <p style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED, lineHeight: 1.6 }}>
+            The priciest basket costs{' '}
+            <span style={{ fontFamily: MONO, fontWeight: 600, color: PRICIER }}>
+              {money(gap)} per trip
+            </span>{' '}
+            more than the cheapest, or{' '}
+            <span style={{ fontFamily: MONO, fontWeight: 600, color: PRICIER }}>{gapPercent}</span>{' '}
+            more. {fewItemsNote(itemCount)}
           </p>
         ) : (
           <p style={{ fontFamily: SANS, fontSize: '13px', color: INK_MUTED, lineHeight: 1.6 }}>

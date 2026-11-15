@@ -5,6 +5,8 @@ import {
   tiesWith,
   withTies,
   TRIPS_PER_YEAR,
+  tooFewForYearly,
+  fewItemsNote,
   type Store,
 } from '../../hooks/usePriceData';
 import {
@@ -167,6 +169,9 @@ export default function KpiRow({
     yearlyImpact,
   } = useMemo(() => computeKpis(stores, cheapestCost), [stores, cheapestCost]);
 
+  // Kept item count is the same for every store in view.
+  const itemCount = stores[0]?.itemCount ?? 0;
+  const fewItems = tooFewForYearly(isAll, itemCount);
   const premiumHue = premiumColor(maxPercentMore);
   const yearlyHue =
     yearlyImpact > 0 ? PRICIER : yearlyImpact < 0 ? CHEAPER : INK;
@@ -247,7 +252,7 @@ export default function KpiRow({
       {/* Card 4 — Estimated yearly impact */}
       <article style={CELL_STYLE}>
         <span style={LABEL_STYLE}>Estimated yearly impact</span>
-        {isAll ? (
+        {isAll || fewItems ? (
           <p
             style={{
               fontFamily: INTER,
@@ -257,7 +262,7 @@ export default function KpiRow({
               lineHeight: 1.3,
             }}
           >
-            Pick a community to see a yearly figure
+            {isAll ? 'Pick a community to see a yearly figure' : fewItemsNote(itemCount)}
           </p>
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '6px' }}>
@@ -281,6 +286,12 @@ export default function KpiRow({
         <p style={DESCRIPTION_STYLE}>
           {isAll ? (
             <>Yearly figure = per trip gap times {TRIPS_PER_YEAR} trips (one every two weeks).</>
+          ) : fewItems ? (
+            <>
+              Per trip gap of{' '}
+              <span style={{ fontFamily: DM_MONO, color: INK }}>{formatCost(perTripGap)}</span>{' '}
+              between the most and least expensive baskets in view.
+            </>
           ) : (
             <>
               Per trip gap of{' '}
