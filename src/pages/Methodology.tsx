@@ -103,6 +103,10 @@ export default function Methodology(): React.JSX.Element {
             </li>
             <li>Only small pack sizes are used.</li>
             <li>
+              Packs much smaller or larger than the target size are left out of the comparison.
+              Walmart pack sizes are worked out from the unit price.
+            </li>
+            <li>
               {communities.length} community baskets: {communities.join(', ')}. Together they
               use{' '}
               {loading ? (

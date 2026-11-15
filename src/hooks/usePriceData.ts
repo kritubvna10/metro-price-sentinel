@@ -69,6 +69,10 @@ export interface RawRow {
   persona: string;
   size_type: string;
   collection_date: string;
+  /** Pack size vs the target size. Optional so older files without it still load. */
+  pack_ratio?: string;
+  /** Pack window result: IN, OUT, NA, NA_BULK, NA_UNAVAILABLE or UNKNOWN. Optional, as above. */
+  pack_status?: string;
 }
 
 const CSV_URL = `${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`;
@@ -168,8 +172,13 @@ export function latestDates(rows: RawRow[]): Map<string, string> {
   return latestDateByStore;
 }
 
-/** True when a row is a real, positive shelf price. */
+/**
+ * True when a row is a real, positive shelf price.
+ * Pack window rule: a row with pack_status exactly "OUT" (pack much smaller or
+ * larger than the target size) is not priced. Every other status counts as before.
+ */
 function hasPrice(row: RawRow): boolean {
+  if (row.pack_status?.trim() === 'OUT') return false;
   return row.available?.trim().toUpperCase() === 'TRUE' && Number(row.price_cad?.trim()) > 0;
 }
 
