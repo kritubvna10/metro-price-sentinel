@@ -69,12 +69,32 @@ export interface RawRow {
   persona: string;
   size_type: string;
   collection_date: string;
+  /** Pack size vs the target size. Optional so older files without it still load. */
+  pack_ratio?: string;
+  /** Pack window result: IN, OUT, NA, NA_BULK, NA_UNAVAILABLE or UNKNOWN. Optional, as above. */
+  pack_status?: string;
 }
 
 const CSV_URL = `${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`;
 
 /** Bi-weekly shopping trips in a year — the multiplier behind annual figures. */
 export const TRIPS_PER_YEAR = 26;
+
+/**
+ * A single community basket needs at least this many shared items before a
+ * yearly figure is shown. Below it, the per trip gap and percentage still show.
+ */
+export const MIN_ITEMS_FOR_YEARLY = 4;
+
+/** True when a single community basket is too small for a yearly figure. */
+export function tooFewForYearly(isAll: boolean, itemCount: number): boolean {
+  return !isAll && itemCount < MIN_ITEMS_FOR_YEARLY;
+}
+
+/** Note shown in place of the yearly figure for a small basket. */
+export function fewItemsNote(itemCount: number): string {
+  return `Based on only ${itemCount} ${itemCount === 1 ? 'item' : 'items'}, so no yearly estimate is shown.`;
+}
 
 /**
  * Maps the slug values emitted by the basket dropdown / URL (e.g. `south-asian`)
@@ -168,8 +188,13 @@ export function latestDates(rows: RawRow[]): Map<string, string> {
   return latestDateByStore;
 }
 
-/** True when a row is a real, positive shelf price. */
+/**
+ * True when a row is a real, positive shelf price.
+ * Pack window rule: a row with pack_status exactly "OUT" (pack much smaller or
+ * larger than the target size) is not priced. Every other status counts as before.
+ */
 function hasPrice(row: RawRow): boolean {
+  if (row.pack_status?.trim() === 'OUT') return false;
   return row.available?.trim().toUpperCase() === 'TRUE' && Number(row.price_cad?.trim()) > 0;
 }
 

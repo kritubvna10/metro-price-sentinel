@@ -103,6 +103,10 @@ export default function Methodology(): React.JSX.Element {
             </li>
             <li>Only small pack sizes are used.</li>
             <li>
+              Packs much smaller or larger than the target size are left out of the comparison.
+              Walmart pack sizes are worked out from the unit price.
+            </li>
+            <li>
               {communities.length} community baskets: {communities.join(', ')}. Together they
               use{' '}
               {loading ? (
@@ -132,6 +136,7 @@ export default function Methodology(): React.JSX.Element {
               &ldquo;All&rdquo; adds the {communities.length} community baskets together, so a
               product that sits in several baskets is counted once in each.
             </li>
+            <li>When a basket has fewer than 4 shared items, no yearly estimate is shown.</li>
             <li>
               Yearly figures = per trip gap × <span style={FIGURE_STYLE}>{TRIPS_PER_YEAR}</span>{' '}
               trips (one trip every two weeks). This is an assumption, not a measured number.
