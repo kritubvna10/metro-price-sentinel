@@ -40,14 +40,6 @@ export default function Footer(): React.JSX.Element {
 
           {/* Center */}
           <div className="flex flex-col gap-3">
-            <a
-              href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
-              download
-              className="px-4 py-2 rounded-none text-sm font-medium border transition-colors hover:bg-white/10 text-left"
-              style={linkStyle}
-            >
-              Download Full Dataset CSV
-            </a>
             <Link
               to="/methodology"
               className="px-4 py-2 rounded-none text-sm font-medium border transition-colors hover:bg-white/10 text-left"

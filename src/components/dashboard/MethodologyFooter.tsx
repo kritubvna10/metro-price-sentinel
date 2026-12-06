@@ -23,34 +23,6 @@ const BODY_STYLE: React.CSSProperties = {
   maxWidth: '760px',
 };
 
-function OutlinedButton(): React.JSX.Element {
-  const [hovered, setHovered] = useState(false);
-  return (
-    <a
-      href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
-      download
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="block w-full text-center md:inline-block md:w-auto"
-      style={{
-        fontFamily: INTER,
-        fontWeight: 600,
-        fontSize: '14px',
-        color: hovered ? PAPER : INK,
-        textDecoration: 'none',
-        padding: '11px 20px',
-        borderRadius: '0px',
-        border: `1px solid ${INK}`,
-        backgroundColor: hovered ? INK : 'transparent',
-        transition: 'background-color 0.15s ease, color 0.15s ease',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      Download Full Dataset CSV
-    </a>
-  );
-}
-
 function MethodologyLink(): React.JSX.Element {
   const [hovered, setHovered] = useState(false);
   return (
@@ -111,7 +83,6 @@ export default function MethodologyFooter(): React.JSX.Element {
         </p>
 
         <div className="mt-6 flex flex-col items-stretch gap-4 md:flex-row md:flex-wrap md:items-center md:gap-5">
-          <OutlinedButton />
           <MethodologyLink />
         </div>
       </div>
