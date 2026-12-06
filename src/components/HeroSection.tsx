@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronDown, Download } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { usePriceData, storeChoicePremium, withTies } from '../hooks/usePriceData';
 import {
   INK,
@@ -151,23 +151,6 @@ export default function HeroSection(): React.JSX.Element {
                 Explore the data
                 <ArrowRight size={18} aria-hidden />
               </button>
-              <a
-                href={`${import.meta.env.BASE_URL}data/sentinel_prices_master.csv`}
-                download
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold transition-colors hover:brightness-95"
-                style={{
-                  // Same soft green chip and red text as Explore the data.
-                  backgroundColor: CHEAPER_BG,
-                  border: `1px solid ${CHEAPER_BG}`,
-                  color: PRICIER,
-                  fontFamily: SANS,
-                  borderRadius: '0px',
-                  textDecoration: 'none',
-                }}
-              >
-                <Download size={18} aria-hidden />
-                Download dataset
-              </a>
             </motion.div>
           </div>
 
