@@ -11,6 +11,10 @@ import MethodologyFooter from '../components/dashboard/MethodologyFooter';
 import { usePriceData } from '../hooks/usePriceData';
 import { PAPER, SHEET, INK, INK_MUTED, RULE, RULE_INK, SERIF, SANS } from '../theme/tokens';
 
+// TEMPORARY: remove after the Superstore ground beef recheck (Cowork Batch D).
+const KOREAN_PROVISIONAL_NOTE = (itemCount: number): string =>
+  `Provisional: this basket has only ${itemCount} items, so one price can move the result a lot. Ground beef at Superstore was recorded much lower in the latest visit, and we have not yet confirmed whether it is a regular price or a temporary sale.`;
+
 interface Filters {
   city: string;
   basket: string;
@@ -355,6 +359,20 @@ export default function Dashboard(): React.JSX.Element {
                 isAll={isAll}
                 basketCount={basketCount}
               />
+              {basket === 'Korean' && (
+                <p
+                  style={{
+                    fontFamily: SANS,
+                    fontSize: '13px',
+                    fontWeight: 400,
+                    color: INK_MUTED,
+                    lineHeight: 1.5,
+                    marginTop: '10px',
+                  }}
+                >
+                  {KOREAN_PROVISIONAL_NOTE(allStores[0]?.itemCount ?? 4)}
+                </p>
+              )}
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr] lg:items-stretch">
