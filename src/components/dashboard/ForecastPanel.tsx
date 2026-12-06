@@ -507,20 +507,16 @@ function HonestyNote(): React.JSX.Element {
   );
 }
 
-/** Collapsed entry point (spec §COMPONENT 1). */
-function EntryButton({
-  onOpen,
-  windowLabel,
-}: {
+/**
+ * Collapsed entry point (spec §COMPONENT 1). For now it is a static
+ * "Coming soon" row: it does not open the panel while the forecast is rebuilt.
+ */
+function EntryButton(_props: {
   onOpen: () => void;
   windowLabel: string;
 }): React.JSX.Element {
-  const [hovered, setHovered] = useState(false);
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-expanded={false}
+    <div
       style={{
         ...CARD_STYLE,
         display: 'flex',
@@ -530,13 +526,10 @@ function EntryButton({
         width: '100%',
         textAlign: 'left',
         border: 'none',
-        cursor: 'pointer',
+        cursor: 'default',
         padding: '18px 24px',
-        backgroundColor: hovered ? PAPER : SHEET,
-        transition: 'background-color 0.15s ease',
+        backgroundColor: SHEET,
       }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
         <TrendingUp size={20} color={INK} aria-hidden />
@@ -566,18 +559,17 @@ function EntryButton({
                 borderRadius: '0px',
               }}
             >
-              Prototype
+              Coming soon
             </span>
           </span>
           <span
             style={{ fontFamily: INTER, fontSize: '13px', color: INK_MUTED }}
           >
-            {windowLabel ? `Forecast for ${windowLabel}` : 'Forecast for the next collection'}
+            The forecast is being rebuilt. Check back soon.
           </span>
         </span>
       </span>
-      <ChevronRight size={20} color={INK_MUTED} aria-hidden />
-    </button>
+    </div>
   );
 }
 
