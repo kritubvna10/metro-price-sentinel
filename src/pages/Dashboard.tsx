@@ -11,9 +11,13 @@ import MethodologyFooter from '../components/dashboard/MethodologyFooter';
 import { usePriceData } from '../hooks/usePriceData';
 import { PAPER, SHEET, INK, INK_MUTED, RULE, RULE_INK, SERIF, SANS } from '../theme/tokens';
 
-// TEMPORARY: remove after the Superstore ground beef recheck (Cowork Batch D).
+// TEMPORARY: remove when the Korean basket has 4 or more items and no single sale price drives the gap.
 const KOREAN_PROVISIONAL_NOTE = (itemCount: number): string =>
-  `Provisional: this basket has only ${itemCount} items, so one price can move the result a lot. Ground beef at Superstore was recorded much lower in the latest visit, and we have not yet confirmed whether it is a regular price or a temporary sale.`;
+  `Provisional: this basket has only ${itemCount} items, so one price can move the result a lot. Ground beef is about two thirds of the gap, and the lowest ground beef price (Superstore Seymour Blvd) is a sale price.`;
+
+// TEMPORARY: remove when the Others basket no longer compares different chicken cuts (bone-in on sale vs boneless).
+const OTHERS_PROVISIONAL_NOTE =
+  "Provisional: chicken breast is about 61% of the gap in this basket. The cheapest store's chicken is a bone-in cut on sale, and the priciest store's is boneless.";
 
 interface Filters {
   city: string;
@@ -359,7 +363,7 @@ export default function Dashboard(): React.JSX.Element {
                 isAll={isAll}
                 basketCount={basketCount}
               />
-              {basket === 'Korean' && (
+              {(basket === 'Korean' || basket === 'Others') && (
                 <p
                   style={{
                     fontFamily: SANS,
@@ -370,7 +374,9 @@ export default function Dashboard(): React.JSX.Element {
                     marginTop: '10px',
                   }}
                 >
-                  {KOREAN_PROVISIONAL_NOTE(allStores[0]?.itemCount ?? 4)}
+                  {basket === 'Korean'
+                    ? KOREAN_PROVISIONAL_NOTE(allStores[0]?.itemCount ?? 3)
+                    : OTHERS_PROVISIONAL_NOTE}
                 </p>
               )}
             </div>
